@@ -40,6 +40,13 @@ mixin _Progress on _Model {
     notifyListeners();
   }
 
+  /// As a book opened and closed at once: among the started ones, with next to nothing
+  /// read. The place stays, and reading counts the progress from it again.
+  void markAsStarted(Entry entry) {
+    _moved(entry, entry.place, .001);
+    notifyListeners();
+  }
+
   /// As a book not yet opened: at its start, with no way back to other places.
   Future<void> resetProgress(Entry entry) async {
     var isOpen = false;

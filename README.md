@@ -18,7 +18,8 @@ from it. Books removed from the gallery, and those whose file is gone, are on th
 there they can be restored, found again, moved to the Trash or forgotten.
 
 Books can be put into groups, also nested ones, from their menu or by dragging them onto a
-group. A group is kept in the library only. With a
+group. A group is kept in the library only. A book dragged among the started, unread and
+read ones changes its progress with it. With a
 books folder, the settings can also move all books into it, keep its subfolders the same as
 the groups for the files that are in it, or bring those files back to its top. The wallpaper is one of several drawn patterns or a picture of your own.
 

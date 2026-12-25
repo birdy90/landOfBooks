@@ -10,12 +10,18 @@ import 'package:flutter/widgets.dart';
 import '../app/app_model.dart';
 import '../app/groups.dart';
 import '../ui/tokens.dart';
+import 'progress_drop.dart';
 
 /// Gives [builder] a controller of a scroll view that follows a drag near its top and
-/// bottom edges.
+/// bottom edges, and knows what is carried at the moment.
 class DragScroll extends StatefulWidget {
   const DragScroll({super.key, required this.builder});
-  final Widget Function(ScrollController) builder;
+  final Widget Function(BuildContext context, ScrollController scroll, Map<Shelf, GlobalKey> parts)
+  builder;
+
+  /// What is being dragged, or null. [context] is rebuilt when it changes.
+  static Object? carried(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Carried>()?.data;
 
   @override
   State<DragScroll> createState() => _DragScrollState();
@@ -24,7 +30,8 @@ class DragScroll extends StatefulWidget {
 class _DragScrollState extends State<DragScroll> {
   final _scroll = ScrollController();
   Timer? _timer;
-  bool _isDragging = false;
+  Object? _data;
+  final _parts = {for (final shelf in Shelf.values) shelf: GlobalKey()};
 
   /// Pixels in one step.
   double _speed = 0;
@@ -32,7 +39,7 @@ class _DragScrollState extends State<DragScroll> {
   static const _edge = 64.0, _fastest = 16.0;
 
   void _move(PointerMoveEvent e) {
-    if (!_isDragging) return;
+    if (_data == null) return;
     final height = context.size?.height ?? 0;
     final y = e.localPosition.dy;
     final depth = y < _edge
@@ -55,9 +62,11 @@ class _DragScrollState extends State<DragScroll> {
   }
 
   void _end(PointerEvent e) {
-    _isDragging = false;
     _stop();
+    if (_data != null) setState(() => _data = null);
   }
+
+  void _carry(Object data) => setState(() => _data = data);
 
   @override
   void dispose() {
@@ -71,8 +80,19 @@ class _DragScrollState extends State<DragScroll> {
     onPointerMove: _move,
     onPointerUp: _end,
     onPointerCancel: _end,
-    child: widget.builder(_scroll),
+    child: _Carried(
+      _data,
+      child: Builder(builder: (context) => widget.builder(context, _scroll, _parts)),
+    ),
   );
+}
+
+class _Carried extends InheritedWidget {
+  const _Carried(this.data, {required super.child});
+  final Object? data;
+
+  @override
+  bool updateShouldNotify(_Carried old) => old.data != data;
 }
 
 /// [child] can be taken to a group. [data] is an [Entry] or the path of a group.
@@ -92,7 +112,7 @@ class Carried extends StatelessWidget {
       data: data,
       maxSimultaneousDrags: app.isMovingFiles ? 0 : 1,
       dragAnchorStrategy: pointerDragAnchorStrategy,
-      onDragStarted: () => scroll?._isDragging = true,
+      onDragStarted: () => scroll?._carry(data),
       feedback: Transform.translate(
         offset: const Offset(-30, -40),
         child: Opacity(

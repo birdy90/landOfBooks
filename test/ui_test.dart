@@ -190,6 +190,72 @@ void main() {
     await end(tester);
   });
 
+  testWidgets('a book dragged to another part of the gallery changes its progress', (tester) async {
+    await start(tester, books: ['away/alpha.cbz', 'away/beta.cbz']);
+    // Whatever opening them saved, both start out unread.
+    await tester.runAsync(() async {
+      await app.resetProgress(app.named('alpha.cbz'));
+      await app.resetProgress(app.named('beta.cbz'));
+    });
+    await tester.settle();
+
+    Finder book(String name) =>
+        find.byWidgetPredicate((w) => w is BookTile && w.entry == app.named(name));
+
+    /// Drags to where [to] says, asked once the book is in the hand.
+    Future<void> drag(String name, Offset Function() to) async {
+      final gesture = await tester.startGesture(
+        tester.getCenter(book(name)),
+        kind: PointerDeviceKind.mouse,
+      );
+      await gesture.moveBy(const Offset(0, 20));
+      await tester.pump();
+      await gesture.moveTo(to());
+      await tester.pump();
+      await gesture.up();
+      await tester.settle();
+    }
+
+    Offset on(String text) => tester.getCenter(find.text(text));
+
+    // Nothing is read or started yet: both have a place to drop on.
+    await drag('alpha.cbz', () => on('Drop here to mark as read'));
+    expect(app.named('alpha.cbz').isFinished, isTrue);
+    expect(find.text('Finished'), findsOneWidget);
+    await drag('beta.cbz', () => on('Drop here to mark as started'));
+    expect(app.named('beta.cbz').isStarted, isTrue);
+    expect(app.named('beta.cbz').isFinished, isFalse);
+
+    // Now the parts themselves take the books.
+    Offset beside(String name) => tester.getCenter(book(name)) + const Offset(400, 0);
+    await drag('beta.cbz', () => beside('alpha.cbz'));
+    expect(app.named('beta.cbz').isFinished, isTrue);
+    await drag('beta.cbz', () => on('Drop here to reset progress'));
+    expect(app.named('beta.cbz').isStarted, isFalse);
+    expect(app.question, isNull);
+
+    // A book with a place in it is asked about first.
+    app.named('alpha.cbz').place = (chapter: 2, offset: 0);
+    await drag('alpha.cbz', () => beside('beta.cbz'));
+    expect(app.named('alpha.cbz').isFinished, isTrue);
+    await tester.click(find.text('Reset Progress'));
+    expect(app.named('alpha.cbz').isStarted, isFalse);
+
+    // Without the parting there is nowhere to drop.
+    app.setGrouping(started: false, finished: false);
+    await tester.settle();
+    final gesture = await tester.startGesture(
+      tester.getCenter(book('alpha.cbz')),
+      kind: PointerDeviceKind.mouse,
+    );
+    await gesture.moveBy(const Offset(0, 20));
+    await tester.pump();
+    expect(find.textContaining('Drop'), findsNothing);
+    await gesture.up();
+    await tester.settle();
+    await end(tester);
+  });
+
   testWidgets('the plus of the tabs shows the gallery and asks for no file', (tester) async {
     await start(tester, books: ['away/alpha.cbz']);
     await tester.click(find.byType(BookTile));

@@ -13,6 +13,7 @@ import '../ui/controls.dart';
 import '../ui/tokens.dart';
 import 'drag.dart';
 import 'hidden_books.dart';
+import 'progress_drop.dart';
 
 part 'group_tile.dart';
 
@@ -56,32 +57,27 @@ class Gallery extends StatelessWidget {
         if (app.sortByTitle) {
           shown.sort((a, b) => foldText(a.title).compareTo(foldText(b.title)));
         }
-        final started = <Entry>[], others = <Entry>[], finished = <Entry>[];
-        for (final e in shown) {
-          if (app.finishedLast && e.isFinished) {
-            finished.add(e);
-          } else if (app.startedFirst && e.isStarted && !e.isFinished) {
-            started.add(e);
-          } else {
-            others.add(e);
-          }
-        }
+        final parts = {for (final shelf in Shelf.values) shelf: <Object?>[]};
         // Groups lie at the head of the books not started yet.
+        parts[Shelf.unread]!.addAll(folders);
+        for (final e in shown) {
+          parts[Shelf.of(app, e)]!.add(e);
+        }
         final sections = [
-          for (final section in [
-            <Object?>[...started],
-            <Object?>[...folders, ...others],
-            <Object?>[...finished],
-          ])
-            if (section.isNotEmpty) section,
+          for (final MapEntry(:key, :value) in parts.entries)
+            if (value.isNotEmpty) (shelf: key, items: value),
         ];
         // The first place is for adding, but not among the results of a search.
         if (wanted.isEmpty) {
-          if (sections.isEmpty) sections.add([]);
-          sections.first.insert(0, null);
+          if (sections.isEmpty) sections.add((shelf: Shelf.unread, items: []));
+          sections.first.items.insert(0, null);
         }
         return DragScroll(
-          builder: (scroll) => CustomScrollView(
+          builder: (context, scroll, keys) => ShelfDrop(
+            app,
+            parts: keys,
+            present: {for (final s in sections) s.shelf},
+            child: CustomScrollView(
             controller: scroll,
             slivers: [
               SliverPadding(
@@ -124,39 +120,44 @@ class Gallery extends StatelessWidget {
                     child: Text('No books found', style: TextStyle(color: p.quiet)),
                   ),
                 ),
-              for (final (n, section) in sections.indexed) ...[
-                if (n > 0)
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(side, 40, side, 40),
-                    sliver: SliverToBoxAdapter(
-                      child: Container(height: 1, color: p.divider),
+              for (final (n, section) in sections.indexed)
+                SliverMainAxisGroup(
+                  key: keys[section.shelf],
+                  slivers: [
+                    if (n > 0)
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(side, 40, side, 40),
+                        sliver: SliverToBoxAdapter(
+                          child: Container(height: 1, color: p.divider),
+                        ),
+                      ),
+                    BookGrid(
+                      count: count,
+                      side: side,
+                      length: section.items.length,
+                      tile: (i) => switch (section.items[i]) {
+                        final Entry entry => Carried(
+                          app,
+                          entry,
+                          key: ValueKey(entry.id),
+                          picture: BookCover(app, entry),
+                          child: BookTile(app, entry),
+                        ),
+                        final String group => GroupTile(
+                          app,
+                          group,
+                          counts[group] ?? 0,
+                          covers[group] ?? const [],
+                          key: ValueKey('group $group'),
+                        ),
+                        _ => _AddTile(app),
+                      },
                     ),
-                  ),
-                BookGrid(
-                  count: count,
-                  side: side,
-                  length: section.length,
-                  tile: (i) => switch (section[i]) {
-                    final Entry entry => Carried(
-                      app,
-                      entry,
-                      key: ValueKey(entry.id),
-                      picture: BookCover(app, entry),
-                      child: BookTile(app, entry),
-                    ),
-                    final String group => GroupTile(
-                      app,
-                      group,
-                      counts[group] ?? 0,
-                      covers[group] ?? const [],
-                      key: ValueKey('group $group'),
-                    ),
-                    _ => _AddTile(app),
-                  },
+                  ],
                 ),
-              ],
               const SliverPadding(padding: EdgeInsets.only(bottom: 48)),
             ],
+          ),
           ),
         );
       },
