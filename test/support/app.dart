@@ -106,7 +106,14 @@ class Sandbox {
     }
   }
 
-  Future<void> remove() => root.delete(recursive: true);
+  Future<void> remove() async {
+    try {
+      await root.delete(recursive: true);
+    } on FileSystemException {
+      // Windows does not delete what is open, and the library stays open to the end.
+      if (!Platform.isWindows) rethrow;
+    }
+  }
 
   /// A book that is like no other.
   Future<String> book(String path, {String? text}) async {
