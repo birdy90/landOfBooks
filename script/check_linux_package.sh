@@ -19,7 +19,7 @@ rpm-dnf)
   dnf install -y -q "$package" xorg-x11-server-Xvfb xorg-x11-xauth ImageMagick mesa-dri-drivers >/dev/null
   ;;
 rpm-zypper)
-  zypper -n -q --no-gpg-checks install "$package" xorg-x11-server-Xvfb xvfb-run xauth ImageMagick Mesa-dri >/dev/null
+  zypper -n -q --no-gpg-checks install "$package" xorg-x11-server-Xvfb xvfb-run xauth ImageMagick Mesa-dri dejavu-fonts >/dev/null
   ;;
 appimage)
   pacman -Syu --noconfirm --quiet gtk3 xorg-server-xvfb xorg-xauth imagemagick mesa >/dev/null
