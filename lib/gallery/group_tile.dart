@@ -102,8 +102,8 @@ class GroupTile extends StatelessWidget {
   }
 }
 
-/// Covers lying on one another, the size of one cover together. Where there are too few
-/// books, blank sheets make up the pile.
+/// Covers lying on one another, the size of one cover together: as many as there are
+/// books, up to [depth]. A group with no books is one blank sheet.
 class _Pile extends StatelessWidget {
   const _Pile(this.app, this.covers, {this.isLit = false, this.isOver = false});
   final AppModel app;
@@ -120,7 +120,8 @@ class _Pile extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     const width = Sizes.coverWidth, height = Sizes.coverWidth / Sizes.coverRatio;
-    const inset = _step * (depth - 1);
+    final sheets = covers.length.clamp(1, depth);
+    final inset = _step * (sheets - 1);
     final radius = BorderRadius.circular(4);
     Widget sheet(int i) => Positioned(
       left: _step * i,
@@ -160,7 +161,7 @@ class _Pile extends StatelessWidget {
     return SizedBox(
       width: width,
       height: height,
-      child: Stack(children: [for (var i = depth - 1; i >= 0; i--) sheet(i)]),
+      child: Stack(children: [for (var i = sheets - 1; i >= 0; i--) sheet(i)]),
     );
   }
 }

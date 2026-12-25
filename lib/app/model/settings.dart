@@ -77,6 +77,15 @@ mixin _Settings on _Model {
   bool startedFirst = true;
   bool finishedLast = true;
 
+  /// The top of the gallery shows the started books of all groups, not only its own.
+  bool startedFromAll = false;
+
+  void setStartedFromAll(bool to) {
+    startedFromAll = to;
+    notifyListeners();
+    _db.setSetting(key: 'startedFromAll', value: to ? '1' : '0');
+  }
+
   void setGrouping({bool? started, bool? finished}) {
     startedFirst = started ?? startedFirst;
     finishedLast = finished ?? finishedLast;

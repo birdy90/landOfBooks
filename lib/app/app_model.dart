@@ -87,6 +87,7 @@ class AppModel extends _Model
     app.pageGap = int.tryParse(settings['pageGap'] ?? '')?.clamp(0, 2);
     app.startedFirst = settings['startedFirst'] != '0';
     app.showsFormat = settings['showsFormat'] != '0';
+    app.startedFromAll = settings['startedFromAll'] == '1';
     app._folderMark = settings['booksFolder'] ?? '';
     app.mirrorsFolders = settings['mirrorFolders'] == '1';
     app.groups.addAll(snapshot.folders);

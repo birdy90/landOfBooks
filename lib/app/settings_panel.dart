@@ -187,6 +187,16 @@ class _GallerySettings extends StatelessWidget {
           onTap: () => app.setGrouping(started: !app.startedFirst),
         ),
       ),
+      // Only the started books have a part of their own to be gathered in.
+      if (app.startedFirst)
+        _Row(
+          'All Started on Home',
+          Switch(
+            isOn: app.startedFromAll,
+            label: 'All Started on Home',
+            onTap: () => app.setStartedFromAll(!app.startedFromAll),
+          ),
+        ),
       _Row(
         'Finished Last',
         Switch(

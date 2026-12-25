@@ -256,6 +256,32 @@ void main() {
     await end(tester);
   });
 
+  testWidgets('the top can show the started books of all groups', (tester) async {
+    await start(tester, books: ['away/alpha.cbz', 'away/beta.cbz']);
+    await tester.runAsync(() async {
+      await app.resetProgress(app.named('beta.cbz'));
+      app.markAsStarted(app.named('alpha.cbz'));
+      await app.moveToGroup([app.named('alpha.cbz'), app.named('beta.cbz')], 'Novels');
+    });
+    await tester.settle();
+    expect(find.byType(BookTile), findsNothing);
+
+    await tester.click(tester.button('Settings'));
+    await tester.click(
+      find.byWidgetPredicate((w) => w is Switch && w.label == 'All Started on Home'),
+    );
+    expect(app.startedFromAll, isTrue);
+    expect(tester.widget<BookTile>(find.byType(BookTile)).entry, app.named('alpha.cbz'));
+    expect(find.text('2 books'), findsOneWidget);
+
+    // Without a part for the started books there is nothing to gather them in.
+    app.setGrouping(started: false);
+    await tester.settle();
+    expect(find.byType(BookTile), findsNothing);
+    expect(find.text('All Started on Home'), findsNothing);
+    await end(tester);
+  });
+
   testWidgets('the plus of the tabs shows the gallery and asks for no file', (tester) async {
     await start(tester, books: ['away/alpha.cbz']);
     await tester.click(find.byType(BookTile));

@@ -37,7 +37,10 @@ class Gallery extends StatelessWidget {
         final shown = [
           for (final e in app.entries)
             if (wanted.isEmpty
-                ? e.folder == app.shelf
+                ? e.folder == app.shelf ||
+                      app.shelf.isEmpty &&
+                          app.startedFromAll &&
+                          Shelf.of(app, e) == Shelf.started
                 : isInGroup(e.folder, app.shelf) &&
                       foldText('${e.title} ${e.book.author}').contains(wanted))
               e,
