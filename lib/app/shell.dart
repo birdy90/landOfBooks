@@ -155,7 +155,7 @@ class _Shell extends StatelessWidget {
                                 fit: StackFit.expand,
                                 children: [
                                   // The gallery keeps its place under the other page.
-                                  Offstage(offstage: app.isManaging, child: Gallery(app)),
+                                  Offstage(offstage: app.isManaging, child: Overlay.wrap(child: Gallery(app))),
                                   if (app.isManaging) HiddenBooks(app),
                                 ],
                               ),

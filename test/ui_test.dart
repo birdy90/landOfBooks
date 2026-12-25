@@ -3,6 +3,7 @@ library;
 
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,7 +89,7 @@ void main() {
 
   testWidgets('a new group is named, filled and opened', (tester) async {
     await start(tester, books: ['away/alpha.cbz', 'away/beta.cbz']);
-    await tester.click(find.text('New Group'));
+    await tester.click(tester.button('New group'));
     await tester.enterText(find.byType(EditableText).last, 'Novels');
     await tester.click(find.text('Create'));
     expect(find.byType(GroupTile), findsOneWidget);
@@ -133,6 +134,59 @@ void main() {
     await tester.click(find.text('Delete Group'));
     expect(find.byType(GroupTile), findsNothing);
     expect(find.byType(BookTile), findsOneWidget);
+    await end(tester);
+  });
+
+  testWidgets('books and groups are dragged onto groups', (tester) async {
+    await start(tester, books: ['away/alpha.cbz', 'away/beta.cbz']);
+    await tester.runAsync(() async {
+      await app.createGroup('Novels');
+      await app.createGroup('Comics');
+    });
+    await tester.settle();
+
+    Future<void> drag(Finder what, Finder to) async {
+      final gesture = await tester.startGesture(
+        tester.getCenter(what),
+        kind: PointerDeviceKind.mouse,
+      );
+      await gesture.moveBy(const Offset(0, 20));
+      await tester.pump();
+      await gesture.moveTo(tester.getCenter(to));
+      await tester.pump();
+      await gesture.up();
+      await tester.settle();
+    }
+
+    Finder book(String name) =>
+        find.byWidgetPredicate((w) => w is BookTile && w.entry == app.named(name));
+    Finder group(String path) => find.byKey(ValueKey('group $path'));
+
+    await drag(book('alpha.cbz'), group('Novels'));
+    expect(app.named('alpha.cbz').folder, 'Novels');
+    expect(find.text('1 book'), findsOneWidget);
+
+    await drag(group('Comics'), group('Novels'));
+    expect(app.allGroups, ['Novels', 'Novels/Comics']);
+    expect(find.text('1 book, 1 group'), findsOneWidget);
+
+    // Out of a group, onto the path above it.
+    await tester.click(group('Novels'));
+    await drag(book('alpha.cbz'), find.text('Library'));
+    expect(app.named('alpha.cbz').folder, '');
+    await drag(group('Novels/Comics'), find.text('Library'));
+    expect(app.allGroups, ['Comics', 'Novels']);
+
+    // A click that shakes a little is still a click.
+    await tester.click(find.text('Library'));
+    final gesture = await tester.startGesture(
+      tester.getCenter(group('Novels')),
+      kind: PointerDeviceKind.mouse,
+    );
+    await gesture.moveBy(const Offset(3, 2));
+    await gesture.up();
+    await tester.settle();
+    expect(app.shelf, 'Novels');
     await end(tester);
   });
 

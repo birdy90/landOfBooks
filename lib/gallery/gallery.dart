@@ -11,7 +11,10 @@ import '../app/groups.dart';
 import '../reader/reader.dart' show foldText;
 import '../ui/controls.dart';
 import '../ui/tokens.dart';
+import 'drag.dart';
 import 'hidden_books.dart';
+
+part 'group_tile.dart';
 
 /// Every book ever opened, newest first within each group.
 class Gallery extends StatelessWidget {
@@ -40,10 +43,13 @@ class Gallery extends StatelessWidget {
         ];
         final folders = wanted.isEmpty ? app.groupsIn(app.shelf) : const <String>[];
         final counts = <String, int>{};
+        final covers = <String, List<Entry>>{};
         if (folders.isNotEmpty) {
           for (final e in app.entries) {
             for (var g = e.folder; g.isNotEmpty; g = parentOfGroup(g)) {
               counts[g] = (counts[g] ?? 0) + 1;
+              final pile = covers[g] ??= [];
+              if (pile.length < _Pile.depth) pile.add(e);
             }
           }
         }
@@ -60,93 +66,98 @@ class Gallery extends StatelessWidget {
             others.add(e);
           }
         }
-        final groups = [
-          for (final g in [started, others, finished])
-            if (g.isNotEmpty) <Entry?>[...g],
+        // Groups lie at the head of the books not started yet.
+        final sections = [
+          for (final section in [
+            <Object?>[...started],
+            <Object?>[...folders, ...others],
+            <Object?>[...finished],
+          ])
+            if (section.isNotEmpty) section,
         ];
-        // The first place is for adding a book, but not among the results of a search.
+        // The first place is for adding, but not among the results of a search.
         if (wanted.isEmpty) {
-          if (groups.isEmpty) groups.add([]);
-          groups.first.insert(0, null);
+          if (sections.isEmpty) sections.add([]);
+          sections.first.insert(0, null);
         }
-        return CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(side, 24, side, 28),
-              sliver: SliverToBoxAdapter(
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: math.min(280, width - 40),
-                      child: Field(
-                        hint: 'Search by title or author',
-                        focus: app.searchFocus,
-                        initial: app.query,
-                        onTyping: app.setTyping,
-                        onChanged: app.setQuery,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    TextButton('New Group', onTap: () => askNewGroup(app)),
-                    const SizedBox(width: 6),
-                    if (HiddenBooks.isNeeded(app))
-                      TextButton('Hidden & Missing', onTap: () => unawaited(app.showHidden())),
-                    const Spacer(),
-                    IconButton(
-                      Glyph.settings,
-                      label: 'Settings',
-                      selected: app.hasSettings,
-                      onTap: () => app.run('settings'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (app.shelf.isNotEmpty)
+        return DragScroll(
+          builder: (scroll) => CustomScrollView(
+            controller: scroll,
+            slivers: [
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(side, 0, side, 24),
-                sliver: SliverToBoxAdapter(child: _Path(app)),
-              ),
-            if (folders.isNotEmpty) ...[
-              BookGrid(
-                count: count,
-                side: side,
-                length: folders.length,
-                tile: (i) => GroupTile(
-                  app,
-                  folders[i],
-                  counts[folders[i]] ?? 0,
-                  key: ValueKey('group ${folders[i]}'),
-                ),
-              ),
-              const SliverPadding(padding: EdgeInsets.only(bottom: 28)),
-            ],
-            if (groups.isEmpty && folders.isEmpty)
-              SliverToBoxAdapter(
-                child: Center(
-                  child: Text('No books found', style: TextStyle(color: p.quiet)),
-                ),
-              ),
-            for (final (n, group) in groups.indexed) ...[
-              if (n > 0)
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(side, 40, side, 40),
-                  sliver: SliverToBoxAdapter(
-                    child: Container(height: 1, color: p.divider),
+                padding: EdgeInsets.fromLTRB(side, 24, side, 28),
+                sliver: SliverToBoxAdapter(
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: math.min(280, width - 40),
+                        child: Field(
+                          hint: 'Search by title or author',
+                          focus: app.searchFocus,
+                          initial: app.query,
+                          onTyping: app.setTyping,
+                          onChanged: app.setQuery,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      if (HiddenBooks.isNeeded(app))
+                        TextButton('Hidden & Missing', onTap: () => unawaited(app.showHidden())),
+                      const Spacer(),
+                      IconButton(
+                        Glyph.settings,
+                        label: 'Settings',
+                        selected: app.hasSettings,
+                        onTap: () => app.run('settings'),
+                      ),
+                    ],
                   ),
                 ),
-              BookGrid(
-                count: count,
-                side: side,
-                length: group.length,
-                tile: (i) => switch (group[i]) {
-                  final entry? => BookTile(app, entry, key: ValueKey(entry.id)),
-                  null => _AddTile(app),
-                },
               ),
+              if (app.shelf.isNotEmpty)
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(side, 0, side, 24),
+                  sliver: SliverToBoxAdapter(child: _Path(app)),
+                ),
+              if (sections.isEmpty)
+                SliverToBoxAdapter(
+                  child: Center(
+                    child: Text('No books found', style: TextStyle(color: p.quiet)),
+                  ),
+                ),
+              for (final (n, section) in sections.indexed) ...[
+                if (n > 0)
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(side, 40, side, 40),
+                    sliver: SliverToBoxAdapter(
+                      child: Container(height: 1, color: p.divider),
+                    ),
+                  ),
+                BookGrid(
+                  count: count,
+                  side: side,
+                  length: section.length,
+                  tile: (i) => switch (section[i]) {
+                    final Entry entry => Carried(
+                      app,
+                      entry,
+                      key: ValueKey(entry.id),
+                      picture: BookCover(app, entry),
+                      child: BookTile(app, entry),
+                    ),
+                    final String group => GroupTile(
+                      app,
+                      group,
+                      counts[group] ?? 0,
+                      covers[group] ?? const [],
+                      key: ValueKey('group $group'),
+                    ),
+                    _ => _AddTile(app),
+                  },
+                ),
+              ],
+              const SliverPadding(padding: EdgeInsets.only(bottom: 48)),
             ],
-            const SliverPadding(padding: EdgeInsets.only(bottom: 48)),
-          ],
+          ),
         );
       },
     );
@@ -201,17 +212,29 @@ class _Path extends StatelessWidget {
     for (var g = app.shelf; g.isNotEmpty; g = parentOfGroup(g)) {
       path.insert(0, g);
     }
-    Widget step(String label, String group, bool isHere) => Semantics(
-      button: !isHere,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => app.openShelf(group),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
-            color: isHere ? p.ink : p.faint,
+    Widget step(String label, String group, bool isHere) => DropIntoGroup(
+      app,
+      group,
+      builder: (isOver) => Semantics(
+        button: !isHere,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => app.openShelf(group),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            decoration: BoxDecoration(
+              color: isOver ? p.hover : null,
+              borderRadius: BorderRadius.circular(Sizes.radius),
+              border: Border.all(color: isOver ? p.accent : const Color(0x00000000)),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                color: isHere ? p.ink : p.faint,
+              ),
+            ),
           ),
         ),
       ),
@@ -226,7 +249,7 @@ class _Path extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Wrap(
-            spacing: 8,
+            spacing: 2,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               step('Library', '', false),
@@ -243,89 +266,7 @@ class _Path extends StatelessWidget {
   }
 }
 
-/// A group among the books, the size of a cover.
-class GroupTile extends StatelessWidget {
-  const GroupTile(this.app, this.group, this.count, {super.key});
-  final AppModel app;
-  final String group;
-
-  /// Books in it and below.
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Palette.of(context);
-    return Semantics(
-      button: true,
-      label: 'Group ${nameOfGroup(group)}',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => app.openShelf(group),
-        onSecondaryTapUp: (d) => showGroupMenu(app, group, d.globalPosition),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Align(
-                alignment: Alignment.bottomLeft,
-                child: Hover(
-                  builder: (context, over) => Container(
-                    width: Sizes.coverWidth,
-                    height: Sizes.coverWidth / Sizes.coverRatio,
-                    decoration: BoxDecoration(
-                      color: over
-                          ? p.hover
-                          : app.wallpaper.isOn
-                          ? p.page.withValues(alpha: .6)
-                          : p.ink.withValues(alpha: .04),
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: p.divider),
-                    ),
-                    child: Center(child: GlyphIcon(Glyph.folder, color: p.quiet, size: 40)),
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(
-              height: Gallery._textHeight,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      nameOfGroup(group),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12.5, height: 1.25, color: p.ink),
-                    ),
-                    const SizedBox(height: 3),
-                    SizedBox(
-                      height: 18,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              count == 1 ? '1 book' : '$count books',
-                              style: TextStyle(fontSize: 11, color: p.faint),
-                            ),
-                          ),
-                          MenuButton(onOpen: (at) => showGroupMenu(app, group, at)),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// An empty frame where the next book will be.
+/// An empty frame in two halves: for a new group, and for the next book.
 class _AddTile extends StatelessWidget {
   const _AddTile(this.app);
   final AppModel app;
@@ -333,52 +274,64 @@ class _AddTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
-    return Semantics(
-      button: true,
-      label: 'Add a book',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Align(
-              alignment: Alignment.bottomLeft,
-              child: Hover(
-                builder: (context, over) => GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => app.chooseFiles(into: app.shelf),
-                  child: CustomPaint(
-                    painter: _Dashed(over ? p.faint : p.divider),
-                    child: Container(
-                      width: Sizes.coverWidth,
-                      height: Sizes.coverWidth / Sizes.coverRatio,
-                      // Over a wallpaper the frame needs a ground to be seen.
-                      color: over
-                          ? p.hover
-                          : app.wallpaper.isOn
-                          ? p.page.withValues(alpha: .6)
-                          : null,
-                      child: Center(
-                        child: GlyphIcon(Glyph.plus, color: over ? p.quiet : p.faint.withValues(alpha: .6), size: 26),
-                      ),
-                    ),
-                  ),
+    Widget half(Glyph glyph, String label, VoidCallback onTap) => Expanded(
+      child: Semantics(
+        button: true,
+        label: label,
+        child: Hover(
+          builder: (context, over) => GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: Container(
+              width: Sizes.coverWidth,
+              // Over a wallpaper the frame needs a ground to be seen.
+              color: over
+                  ? p.hover
+                  : app.wallpaper.isOn
+                  ? p.page.withValues(alpha: .6)
+                  : null,
+              child: Center(
+                child: GlyphIcon(glyph, color: over ? p.quiet : p.faint.withValues(alpha: .6), size: 28),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Align(
+            alignment: Alignment.bottomLeft,
+            child: SizedBox(
+              width: Sizes.coverWidth,
+              height: Sizes.coverWidth / Sizes.coverRatio,
+              child: CustomPaint(
+                foregroundPainter: _Dashed(p.divider),
+                child: Column(
+                  children: [
+                    half(Glyph.folder, 'New group', () => askNewGroup(app)),
+                    half(Glyph.plus, 'Add a book', () => app.chooseFiles(into: app.shelf)),
+                  ],
                 ),
               ),
             ),
           ),
-          SizedBox(
-            height: Gallery._textHeight,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Text('Add a book', style: TextStyle(fontSize: 12.5, color: p.faint)),
-            ),
+        ),
+        SizedBox(
+          height: Gallery._textHeight,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text('Add a group or a book', style: TextStyle(fontSize: 12.5, color: p.faint)),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
+/// A broken line around, and across the middle.
 class _Dashed extends CustomPainter {
   const _Dashed(this.color);
   final Color color;
@@ -387,13 +340,18 @@ class _Dashed extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final frame = Path()
       ..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(.75), const Radius.circular(4)));
+    final middle = Path()
+      ..moveTo(12, size.height / 2)
+      ..lineTo(size.width - 12, size.height / 2);
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
-    for (final line in frame.computeMetrics()) {
-      for (var x = 0.0; x < line.length; x += 11) {
-        canvas.drawPath(line.extractPath(x, x + 6), paint);
+    for (final path in [frame, middle]) {
+      for (final line in path.computeMetrics()) {
+        for (var x = 0.0; x < line.length; x += 11) {
+          canvas.drawPath(line.extractPath(x, x + 6), paint);
+        }
       }
     }
   }

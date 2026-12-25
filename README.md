@@ -17,7 +17,8 @@ A folder can be chosen in the settings: the app watches it while it runs and add
 from it. Books removed from the gallery, and those whose file is gone, are on their own page:
 there they can be restored, found again, moved to the Trash or forgotten.
 
-Books can be put into groups, also nested ones. A group is kept in the library only. With a
+Books can be put into groups, also nested ones, from their menu or by dragging them onto a
+group. A group is kept in the library only. With a
 books folder, the settings can also move all books into it, keep its subfolders the same as
 the groups for the files that are in it, or bring those files back to its top. The wallpaper is one of several drawn patterns or a picture of your own.
 
