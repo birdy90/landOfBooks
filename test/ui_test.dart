@@ -389,6 +389,17 @@ void main() {
     expect(find.text('Page Gap'), findsOneWidget);
     await tester.click(find.text('Bigger'));
     expect(app.pageGap, 2);
+
+    // The settings of the app can be had here too.
+    expect(find.text('Sort By'), findsNothing);
+    await tester.click(find.text('Show App Settings'));
+    for (final title in ['Page Gap', 'Sort By', 'File Type on Covers', 'Books Folder', 'Appearance']) {
+      expect(find.text(title), findsOneWidget, reason: title);
+    }
+    await tester.ensureVisible(find.text('Hide App Settings'));
+    await tester.click(find.text('Hide App Settings'));
+    expect(find.text('Sort By'), findsNothing);
+    expect(find.text('Appearance'), findsOneWidget);
     await end(tester);
   });
 }

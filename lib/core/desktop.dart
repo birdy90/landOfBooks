@@ -183,6 +183,9 @@ class Desktop {
         return _isThere(path) ? <Object?, Object?>{'path': path} : null;
       case 'trash':
         return _trash(_path(map['bookmark']));
+      case 'allowWriting':
+        // There is no sandbox to ask.
+        return {'status': 'done'};
       case 'move':
         return _move(_path(map['bookmark']), map['to'] as String);
       case 'fontFamilies':

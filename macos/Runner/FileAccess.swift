@@ -78,6 +78,63 @@ final class FileAccess {
     }
   }
 
+  /// Folders that may be written to until the app quits, by path.
+  private var held: [String: URL] = [:]
+
+  /// Sees to it that folders can be made and renamed in `path`. A bookmark from before the
+  /// app could write does not allow that: then the user is asked, once, to open the
+  /// folder. `grants` are the folders opened like this before. Answers as `change` does.
+  func allowWriting(
+    _ path: String, grants: [Data], for window: NSWindow?,
+    _ done: @escaping ([String: Any]) -> Void
+  ) {
+    if canWrite(path) { return done(["status": "done"]) }
+    for url in grants.compactMap(scoped) where path == url.path || path.hasPrefix(url.path + "/") {
+      hold(url)
+      if canWrite(path) { return done(["status": "done"]) }
+    }
+    guard let window, window.attachedSheet == nil else {
+      return done(["status": "failed", "reason": "The folder cannot be written to."])
+    }
+    let panel = NSOpenPanel()
+    panel.canChooseFiles = false
+    panel.canChooseDirectories = true
+    panel.directoryURL = URL(fileURLWithPath: path)
+    panel.prompt = "Allow"
+    let name = URL(fileURLWithPath: path).lastPathComponent
+    panel.message = "To keep folders and groups the same, allow access to “\(name)”."
+    panel.beginSheetModal(for: window) { [self] answer in
+      guard answer == .OK, let chosen = panel.url else { return done(["status": "cancelled"]) }
+      guard path == chosen.path || path.hasPrefix(chosen.path + "/") else {
+        return done(["status": "failed", "reason": "Another folder was chosen."])
+      }
+      let grant = try? chosen.bookmarkData(options: [.withSecurityScope])
+      hold(grant.flatMap(scoped) ?? chosen)
+      var result: [String: Any] = ["status": "done"]
+      if !canWrite(path) {
+        result = ["status": "failed", "reason": "The folder cannot be written to."]
+      }
+      if let grant { result["grant"] = FlutterData(bytes: grant) }
+      done(result)
+    }
+  }
+
+  private func hold(_ url: URL) {
+    if held[url.path] == nil, url.startAccessingSecurityScopedResource() { held[url.path] = url }
+  }
+
+  /// Tried out, since the sandbox does not say beforehand.
+  private func canWrite(_ path: String) -> Bool {
+    let probe = URL(fileURLWithPath: path).appendingPathComponent(".landofbooks-\(UUID().uuidString)")
+    do {
+      try FileManager.default.createDirectory(at: probe, withIntermediateDirectories: false)
+    } catch {
+      return false
+    }
+    try? FileManager.default.removeItem(at: probe)
+    return true
+  }
+
   /// Does something that takes the file behind a bookmark away from its place. Bookmarks
   /// from before the app could write do not allow that: then the user is asked, once, to
   /// open a folder that holds the file. `grants` are the folders opened like this before.

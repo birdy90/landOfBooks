@@ -54,6 +54,9 @@ class Sandbox {
   /// The titles of the last context menu.
   List<String> menu = [];
 
+  /// Calls of the system that the user says no to.
+  final refused = <String>{};
+
   static Future<Sandbox> make() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await loadTestCore();
@@ -74,6 +77,7 @@ class Sandbox {
 
   Future<Object?> _handle(MethodCall call) async {
     final args = call.arguments;
+    if (refused.contains(call.method)) return {'status': 'cancelled'};
     switch (call.method) {
       case 'start':
         return {

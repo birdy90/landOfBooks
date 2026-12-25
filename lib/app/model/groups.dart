@@ -68,6 +68,7 @@ mixin _Groups on _Model, _Settings, _Tabs, _Readers, _Library, _Folder {
     final group = childGroup(parent, name);
     return _inTurn(() async {
       if (isMirroring) {
+        if (!await _allowWriting()) return false;
         try {
           await Directory(folderOfGroup(booksFolder!, group)).create(recursive: true);
         } on FileSystemException catch (e) {
@@ -228,16 +229,25 @@ mixin _Groups on _Model, _Settings, _Tabs, _Readers, _Library, _Folder {
     }
     if (booksFolder == null) return;
     await _onDisk(() async {
-      final files = booksToArrange;
+      final folder = booksFolder!;
+      // Once matched, the disk decides. So matching begins only when every group has its
+      // folder and every file is in it: else a group would be lost to what is on disk.
       for (final g in allGroups) {
         try {
-          await Directory(folderOfGroup(booksFolder!, g)).create(recursive: true);
+          await Directory(folderOfGroup(folder, g)).create(recursive: true);
         } on FileSystemException catch (e) {
-          debugPrint('$g: $e');
+          say('No folder was made for “${groupLabel(g)}”. ${e.osError?.message ?? e.message}');
+          return;
         }
       }
-      _tell(await _moveFiles(files, regroups: true));
-      _keepMirroring(true);
+      // Deepest first, so that each is renamed while it still has the name listed here.
+      for (final g in allGroups.reversed) {
+        final written = await groupAsOnDisk(folder, g);
+        if (written != g) await _relist(g, written);
+      }
+      final result = await _moveFiles(booksToArrange, regroups: true);
+      _tell(result);
+      if (result.failed == 0 && !result.isCancelled) _keepMirroring(true);
     });
   }
 
@@ -308,6 +318,15 @@ mixin _Groups on _Model, _Settings, _Tabs, _Readers, _Library, _Folder {
   }
 
   /// One piece of work on the files at a time, with no scan of the folder in the middle.
+  /// Whether folders can be made in the books folder; the reason is on screen if not.
+  Future<bool> _allowWriting() async {
+    final result = await Native.allowWriting(booksFolder!, _trashFolders);
+    if (result.grant case final grant?) _keepGrant(grant);
+    if (result.status == 'done') return true;
+    if (result.status == 'failed') say(result.reason);
+    return false;
+  }
+
   Future<void> _onDisk(Future<void> Function() work) async {
     await _inTurn(() async {
       isMovingFiles = true;
@@ -318,7 +337,7 @@ mixin _Groups on _Model, _Settings, _Tabs, _Readers, _Library, _Folder {
         for (final e in hidden) {
           await _find(e);
         }
-        await work();
+        if (await _allowWriting()) await work();
       } finally {
         isMovingFiles = false;
         notifyListeners();
@@ -451,12 +470,14 @@ mixin _Groups on _Model, _Settings, _Tabs, _Readers, _Library, _Folder {
       _listGroup(g);
       changed = true;
     }
-    // Groups whose folder is gone go too, unless books from elsewhere are in them.
+    // Groups whose folder is gone go too, unless books from elsewhere are in them. A
+    // folder with other files in it is not listed, but keeps its group.
     final there = onDisk.toSet();
-    final gone = [
-      for (final g in groups)
-        if (!there.contains(g) && !all.any((e) => isInGroup(e.folder, g))) g,
-    ];
+    final gone = <String>[];
+    for (final g in groups) {
+      if (there.contains(g) || all.any((e) => isInGroup(e.folder, g))) continue;
+      if (!await Directory(folderOfGroup(folder, g)).exists()) gone.add(g);
+    }
     if (gone.isNotEmpty) {
       await _db.dropFolders(paths: gone);
       groups.removeAll(gone);

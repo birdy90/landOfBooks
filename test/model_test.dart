@@ -256,6 +256,72 @@ void main() {
       return app;
     }
 
+    test('turning it on gives every group a folder and loses none', () async {
+      final app = await appWith(['books/a.txt', 'away/out.txt'], withFolder: true);
+      await box.book('books/Kept/picture.jpg');
+      await box.book('books/wien/picture.jpg');
+      for (final g in ['Empty', 'Music', 'Kept', 'Wien', 'Outside']) {
+        await app.createGroup(g);
+      }
+      await app.createGroup('Jazz', parent: 'Music');
+      await app.createGroup('Modern', parent: 'Music/Jazz');
+      await app.moveToGroup([app.named('a.txt')], 'Wien');
+      await app.moveToGroup([app.named('out.txt')], 'Outside');
+
+      await app.setMirroring(true);
+      await app.scanFolder();
+
+      // A disk that does not tell the cases apart has the folder already, in its own way.
+      final wien = Platform.isLinux ? 'Wien' : 'wien';
+      expect(app.isMirroring, isTrue);
+      for (final g in ['Empty', 'Kept', 'Music', 'Music/Jazz', 'Music/Jazz/Modern', 'Outside', wien]) {
+        expect(box.hasFolder('books/$g'), isTrue, reason: g);
+        expect(app.allGroups, contains(g));
+      }
+      expect(app.allGroups, hasLength(7));
+      expect(app.named('a.txt').folder, wien);
+      expect(box.has('books/$wien/a.txt'), isTrue);
+      expect(app.named('out.txt').folder, 'Outside');
+      expect((await box.app(withFolder: true)).allGroups, app.allGroups);
+    });
+
+    Future<void> staysOff(AppModel app) async {
+      await app.setMirroring(true);
+      await app.scanFolder();
+      expect(app.isMirroring, isFalse);
+      expect(app.allGroups, ['Empty', 'Music']);
+      expect(app.named('a.txt').folder, 'Music');
+      expect(box.has('books/a.txt'), isTrue);
+      expect((await box.app(withFolder: true)).named('a.txt').folder, 'Music');
+    }
+
+    Future<AppModel> grouped() async {
+      final app = await appWith(['books/a.txt'], withFolder: true);
+      await app.createGroup('Empty');
+      await app.moveToGroup([app.named('a.txt')], 'Music');
+      return app;
+    }
+
+    test('it stays off when a folder cannot be made', () async {
+      final app = await grouped();
+      // A file is in the way of the folder.
+      await box.book('books/Music');
+      await staysOff(app);
+      expect(app.notice, contains('Music'));
+    });
+
+    test('it stays off when the folder may not be written to', () async {
+      final app = await grouped();
+      box.refused.add('allowWriting');
+      await staysOff(app);
+    });
+
+    test('it stays off when a file is not moved', () async {
+      final app = await grouped();
+      box.refused.add('move');
+      await staysOff(app);
+    });
+
     test('grouping moves a file of the folder, never one from elsewhere', () async {
       final app = await matched(['books/a.txt', 'away/b.txt']);
       await app.createGroup('G');

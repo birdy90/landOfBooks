@@ -24,6 +24,9 @@ class SettingsPanel extends StatefulWidget {
 }
 
 class _SettingsPanelState extends State<SettingsPanel> {
+  /// Over a book, the settings of the whole app are shown too.
+  bool _showsAll = false;
+
   @override
   void initState() {
     super.initState();
@@ -63,7 +66,21 @@ class _SettingsPanelState extends State<SettingsPanel> {
                     padding: const EdgeInsets.fromLTRB(18, 11, 18, 11),
                     // A low window does not have room for all of it.
                     child: SingleChildScrollView(
-                      child: reader == null ? _GallerySettings(app) : _BookSettings(app, reader),
+                      child: reader == null
+                          ? _GallerySettings(app)
+                          : Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _BookSettings(app, reader),
+                                // They end with the appearance, which is for both.
+                                if (_showsAll) _GallerySettings(app) else _Appearance(app),
+                                const SizedBox(height: 4),
+                                TextButton(
+                                  _showsAll ? 'Hide App Settings' : 'Show App Settings',
+                                  onTap: () => setState(() => _showsAll = !_showsAll),
+                                ),
+                              ],
+                            ),
                     ),
                   ),
                 ),
@@ -89,9 +106,13 @@ class _Row extends StatelessWidget {
       height: 28,
       child: Row(
         children: [
-          SizedBox(
-            width: 104,
-            child: Text(title, style: TextStyle(color: Palette.of(context).quiet)),
+          // The controls begin in one column, unless a label needs more.
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 104),
+            child: Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Text(title, style: TextStyle(color: Palette.of(context).quiet)),
+            ),
           ),
           Expanded(
             child: Align(alignment: Alignment.centerRight, child: control),
@@ -314,7 +335,6 @@ class _BookSettings extends StatelessWidget {
         // Says why there is nothing about the text.
         if (!reader.isFlow) _Caption('Pages are fixed: no font or margin settings.'),
         const _Line(),
-        _Appearance(app),
       ],
     );
   }

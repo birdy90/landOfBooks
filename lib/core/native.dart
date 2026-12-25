@@ -176,6 +176,23 @@ abstract final class Native {
     );
   }
 
+  /// Sees to it that folders can be made and renamed in [folder], asking the user to
+  /// open it if it must. A new [grant] is to be kept with the others.
+  static Future<({String status, String reason, Uint8List? grant})> allowWriting(
+    String folder,
+    List<Uint8List> grants,
+  ) async {
+    final r = (await _invoke<Map<Object?, Object?>>('allowWriting', {
+      'path': folder,
+      'grants': grants,
+    }))!;
+    return (
+      status: r['status']! as String,
+      reason: r['reason'] as String? ?? '',
+      grant: r['grant'] as Uint8List?,
+    );
+  }
+
   static Future<void> openFolder(String path) =>
       _invoke('openFolder', {'path': path});
 

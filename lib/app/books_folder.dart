@@ -81,6 +81,27 @@ Future<String> freePath(String folder, String name) async {
   return path;
 }
 
+/// [group] as the folders that are there already write it. A disk that does not tell
+/// upper from lower case would take `Music` for the folder `music`, and list the latter.
+Future<String> groupAsOnDisk(String folder, String group) async {
+  var found = '';
+  for (final name in group.split('/')) {
+    var written = name;
+    try {
+      await for (final e in Directory(folderOfGroup(folder, found)).list(followLinks: false)) {
+        final other = fileName(e.path);
+        if (e is! Directory || other.toLowerCase() != name.toLowerCase()) continue;
+        written = other;
+        if (other == name) break;
+      }
+    } on FileSystemException {
+      // Not there yet.
+    }
+    found = found.isEmpty ? written : '$found/$written';
+  }
+  return found;
+}
+
 /// Removes the folders below [folder] that have nothing in them, and [folder] itself too
 /// if [isItself].
 Future<void> removeEmptyFolders(String folder, {bool isItself = false}) async {

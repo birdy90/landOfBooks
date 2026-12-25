@@ -131,6 +131,11 @@ final class NativeBridge {
       }
       let grants = (args["grants"] as? [FlutterData] ?? []).map(\.data)
       files.trash(data.data, grants: grants, for: window) { result($0) }
+    case "allowWriting":
+      files.allowWriting(
+        args["path"] as? String ?? "",
+        grants: (args["grants"] as? [FlutterData])?.map(\.data) ?? [], for: window
+      ) { result($0) }
     case "move":
       guard let data = args["bookmark"] as? FlutterData, let to = args["to"] as? String else {
         return result(["status": "failed", "reason": "The file is not known."])
