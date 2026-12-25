@@ -142,7 +142,7 @@ mixin _Covers on _Model, _Settings {
     try {
       while (true) {
         final e = [...entries, ...hidden]
-            .where((e) => e.cover == Cover.notMade && !e.isMissing)
+            .where((e) => e.cover == Cover.notMade && !e.isMissing && !_moving.contains(e))
             .firstOrNull;
         if (e == null) break;
         var made = false;

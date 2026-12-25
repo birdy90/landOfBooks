@@ -1,0 +1,248 @@
+/// The window as the user sees it: the gallery, its groups, tabs, settings and a book.
+library;
+
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:landofbooks/app/app_model.dart';
+import 'package:landofbooks/app/shell.dart';
+import 'package:landofbooks/gallery/gallery.dart';
+import 'package:landofbooks/reader/paged_reader.dart';
+import 'package:landofbooks/ui/controls.dart';
+import 'package:landofbooks/ui/tokens.dart';
+
+import 'support/app.dart';
+
+/// The test's own font is far wider than a real one, and would overflow the rows.
+Future<void> loadFonts() async {
+  final bytes = File('assets/fonts/literata/Literata.ttf').readAsBytesSync();
+  for (final family in [uiFont, 'FlutterTest', 'Charter', 'Literata']) {
+    await (FontLoader(family)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+  }
+}
+
+extension on WidgetTester {
+  /// Lets the files and the database do their work, and draws what came of it.
+  Future<void> settle() async {
+    // Each step of work on files needs a turn of its own.
+    for (var i = 0; i < 80; i++) {
+      await runAsync(() => Future<void>.delayed(const Duration(milliseconds: 3)));
+      await pump(const Duration(milliseconds: 20));
+    }
+  }
+
+  Future<void> click(Finder what) async {
+    await tap(what);
+    await settle();
+  }
+
+  Finder button(String label) => find.bySemanticsLabel(label).first;
+}
+
+void main() {
+  late Sandbox box;
+  late AppModel app;
+
+  Future<void> start(
+    WidgetTester tester, {
+    List<String> books = const [],
+    bool withFolder = false,
+  }) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      await loadFonts();
+      box = await Sandbox.make();
+      app = await box.app(withFolder: withFolder);
+      for (final path in books) {
+        await app.openFiles([
+          Sandbox.picked(await (path.endsWith('.cbz') ? box.comic(path) : box.book(path))),
+        ]);
+      }
+      app.select(null);
+    });
+    await tester.pumpWidget(LandOfBooksApp(app));
+    await tester.settle();
+  }
+
+  Future<void> end(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    // Open books keep a timer going until they are closed.
+    for (final tab in [...app.tabs]) {
+      app.close(tab);
+    }
+    // The timers of notices and of resting books.
+    await tester.pump(const Duration(minutes: 11));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.runAsync(() => box.remove());
+  }
+
+  testWidgets('an empty library offers to open a book', (tester) async {
+    await start(tester);
+    expect(find.text('No books yet'), findsOneWidget);
+    await end(tester);
+  });
+
+  testWidgets('a new group is named, filled and opened', (tester) async {
+    await start(tester, books: ['away/alpha.cbz', 'away/beta.cbz']);
+    await tester.click(find.text('New Group'));
+    await tester.enterText(find.byType(EditableText).last, 'Novels');
+    await tester.click(find.text('Create'));
+    expect(find.byType(GroupTile), findsOneWidget);
+    expect(find.text('0 books'), findsOneWidget);
+
+    box.picks.add('Novels');
+    await tester.runAsync(() => app.moveToGroup([app.named('alpha.cbz')], 'Novels'));
+    await tester.settle();
+    expect(find.byType(BookTile), findsOneWidget);
+    expect(find.text('1 book'), findsOneWidget);
+
+    await tester.click(find.byType(GroupTile));
+    expect(app.shelf, 'Novels');
+    expect(find.byType(BookTile), findsOneWidget);
+    expect(find.text('Library'), findsOneWidget);
+    await tester.click(tester.button('Up one level'));
+    expect(app.shelf, '');
+
+    // A search looks into the groups too.
+    await tester.enterText(find.byType(EditableText).first, 'alpha');
+    await tester.settle();
+    expect(find.byType(BookTile), findsOneWidget);
+    expect(find.byType(GroupTile), findsNothing);
+    await end(tester);
+  });
+
+  testWidgets('a group is renamed and deleted from its menu', (tester) async {
+    await start(tester, books: ['away/alpha.cbz']);
+    await tester.runAsync(() => app.moveToGroup([app.named('alpha.cbz')], 'Old'));
+    await tester.settle();
+
+    box.picks.add('Rename…');
+    await tester.tap(find.byType(GroupTile), buttons: 2);
+    await tester.settle();
+    await tester.enterText(find.byType(EditableText).last, 'New');
+    await tester.click(find.text('Rename'));
+    expect(app.allGroups, ['New']);
+
+    box.picks.add('Delete Group…');
+    await tester.tap(find.byType(GroupTile), buttons: 2);
+    await tester.settle();
+    await tester.click(find.text('Delete Group'));
+    expect(find.byType(GroupTile), findsNothing);
+    expect(find.byType(BookTile), findsOneWidget);
+    await end(tester);
+  });
+
+  testWidgets('the plus of the tabs shows the gallery and asks for no file', (tester) async {
+    await start(tester, books: ['away/alpha.cbz']);
+    await tester.click(find.byType(BookTile));
+    expect(app.active, isNotNull);
+    await tester.click(tester.button('New tab'));
+    expect(app.active, isNull);
+    expect(app.tabs, hasLength(1));
+    expect(find.byType(BookTile).hitTestable(), findsOneWidget);
+    await end(tester);
+  });
+
+  testWidgets('the settings offer the work on files only with a books folder', (tester) async {
+    await start(tester, books: ['away/alpha.cbz']);
+    await tester.click(tester.button('Settings'));
+    expect(find.text('Books Folder'), findsOneWidget);
+    expect(find.text('Gather All Books Here'), findsNothing);
+    expect(find.text('Reset Groups'), findsNothing);
+    await end(tester);
+  });
+
+  testWidgets('files are gathered, grouped, flattened and reset from the settings', (tester) async {
+    await start(tester, books: ['away/alpha.cbz'], withFolder: true);
+    await tester.click(tester.button('Settings'));
+
+    await tester.click(find.text('Gather All Books Here'));
+    await tester.click(find.text('Cancel'));
+    expect(box.has('away/alpha.cbz'), isTrue);
+    await tester.click(find.text('Gather All Books Here'));
+    await tester.click(find.text('Move Files'));
+    expect(box.has('books/alpha.cbz'), isTrue);
+
+    await tester.click(find.byWidgetPredicate((w) => w is Switch && w.label == 'Match Groups to Subfolders'));
+    expect(app.isMirroring, isTrue);
+    await tester.runAsync(() => app.moveToGroup([app.named('alpha.cbz')], 'Sub'));
+    await tester.settle();
+    expect(box.has('books/Sub/alpha.cbz'), isTrue);
+
+    await tester.click(find.text('Flatten Folder Structure'));
+    await tester.click(find.text('Flatten'));
+    expect(box.has('books/alpha.cbz'), isTrue);
+    expect(app.isMirroring, isFalse);
+    expect(app.allGroups, ['Sub']);
+
+    await tester.click(find.text('Reset Groups'));
+    await tester.click(find.text('Reset Groups').last);
+    expect(app.allGroups, isEmpty);
+    await end(tester);
+  });
+
+  testWidgets('a removed book waits on its own page', (tester) async {
+    await start(tester, books: ['away/alpha.cbz']);
+    box.picks.add('Remove from Library');
+    await tester.tap(find.byType(BookTile), buttons: 2);
+    await tester.settle();
+    expect(app.entries, isEmpty);
+    await tester.click(find.text('Hidden & Missing'));
+    await tester.click(find.text('Restore All'));
+    await tester.click(find.text('Restore All').last);
+    expect(app.entries, hasLength(1));
+    await end(tester);
+  });
+
+  testWidgets('a title is changed in its sheet', (tester) async {
+    await start(tester, books: ['away/alpha.cbz']);
+    box.picks.add('Title and Cover…');
+    await tester.tap(find.byType(BookTile), buttons: 2);
+    await tester.settle();
+    await tester.enterText(find.byType(EditableText).last, 'Omega');
+    await tester.click(find.text('Done'));
+    expect(app.entries.single.title, 'Omega');
+    expect(find.text('Omega'), findsWidgets);
+    await end(tester);
+  });
+
+  testWidgets('a comic is read: pages, bookmarks, the side panel and settings', (tester) async {
+    await start(tester);
+    await tester.runAsync(() async {
+      await app.openFiles([Sandbox.picked(await box.comic('away/long.cbz', pages: 12))]);
+    });
+    await tester.settle();
+    final reader = app.active!.reader! as PagedReader;
+    final first = reader.globalPage;
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.settle();
+    expect(reader.globalPage, isNot(first));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.settle();
+    expect(reader.globalPage, first);
+
+    await tester.runAsync(app.toggleBookmark);
+    await tester.settle();
+    expect(reader.marks, hasLength(1));
+    await tester.runAsync(app.toggleBookmark);
+    await tester.settle();
+    expect(reader.marks, isEmpty);
+
+    for (final command in ['contents', 'marks']) {
+      app.run(command);
+      await tester.settle();
+      expect(app.panel, isNotNull, reason: command);
+    }
+    app.run('settings');
+    await tester.settle();
+    expect(find.text('Page Gap'), findsOneWidget);
+    await tester.click(find.text('Bigger'));
+    expect(app.pageGap, 2);
+    await end(tester);
+  });
+}

@@ -183,6 +183,8 @@ class Desktop {
         return _isThere(path) ? <Object?, Object?>{'path': path} : null;
       case 'trash':
         return _trash(_path(map['bookmark']));
+      case 'move':
+        return _move(_path(map['bookmark']), map['to'] as String);
       case 'fontFamilies':
         return _fontFamilies();
       case 'openFolder':
@@ -308,6 +310,44 @@ class Desktop {
         : {'status': 'failed', 'reason': reason};
   }
 
+  /// A rename, or across disks a copy that replaces the file once it is whole. Nothing
+  /// that is there already is written over.
+  static Future<Map<Object?, Object?>> _move(String from, String to) async {
+    Map<Object?, Object?> failed(String reason) => {'status': 'failed', 'reason': reason};
+    if (_isThere(to)) return failed('There is a file of that name already.');
+    final source = File(from);
+    try {
+      try {
+        await source.rename(to);
+      } on FileSystemException {
+        // Hidden, so that the watched folder does not take it for a book yet.
+        final target = File(to);
+        final part = File('${target.parent.path}${Platform.pathSeparator}.moving');
+        try {
+          final modified = await source.lastModified();
+          await source.copy(part.path);
+          if (await part.length() != await source.length()) {
+            return failed('The copy is not whole.');
+          }
+          await part.setLastModified(modified);
+          await part.rename(to);
+        } finally {
+          if (await part.exists()) await part.delete();
+        }
+        try {
+          await source.delete();
+        } on FileSystemException {
+          // Two copies of one book are worse than the move not done.
+          await target.delete();
+          rethrow;
+        }
+      }
+    } on FileSystemException catch (e) {
+      return failed(e.osError?.message ?? e.message);
+    }
+    return {'status': 'done', 'bookmark': _bookmark(to)};
+  }
+
   static Future<List<String>> _fontFamilies() async {
     try {
       final result = Platform.isWindows
@@ -347,6 +387,10 @@ class Desktop {
             final path = event is FileSystemMoveEvent ? event.destination : event.path;
             if (path != null) watch(Directory(path), depth + 1);
           }
+          // A folder that left may come back under its old name, to be watched anew.
+          if (event is FileSystemDeleteEvent || event is FileSystemMoveEvent) {
+            _forget(event.path);
+          }
           changed(event);
         }, onError: (_) {});
         try {
@@ -361,6 +405,16 @@ class Desktop {
       watch(folder, 0);
     }
     return {'path': path};
+  }
+
+  void _forget(String path) {
+    final gone = [
+      for (final p in _watches.keys)
+        if (p == path || p.startsWith('$path/')) p,
+    ];
+    for (final p in gone) {
+      unawaited(_watches.remove(p)!.cancel());
+    }
   }
 
   void _unwatch() {

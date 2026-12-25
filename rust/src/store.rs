@@ -77,6 +77,10 @@ const MIGRATIONS: &[&str] = &[
      ALTER TABLE book ADD COLUMN reflow INTEGER NOT NULL DEFAULT 0;",
     // Covers of PDFs were made with red and blue swapped: make them again.
     "UPDATE book SET cover = 0 WHERE format = 'pdf' AND cover = 1;",
+    // Groups of the gallery, as relative paths with `/`. A book without one has ''.
+    // The table also holds the groups that are empty.
+    "ALTER TABLE book ADD COLUMN folder TEXT NOT NULL DEFAULT '';
+     CREATE TABLE folder (path TEXT PRIMARY KEY);",
 ];
 
 /// Whether there is a picture for a book in the gallery.
@@ -162,6 +166,8 @@ pub struct Book {
     pub crop: bool,
     /// PDF and DjVu: the text is set anew to fit the window.
     pub reflow: bool,
+    /// The group of the gallery, see `Snapshot::folders`; empty without one.
+    pub folder: String,
 }
 
 /// A bookmark or a note.
@@ -191,6 +197,8 @@ pub struct Snapshot {
     pub books: Vec<Book>,
     pub tabs: Vec<i64>,
     pub settings: Vec<Setting>,
+    /// Every group, also the empty ones. Those above a group are listed too.
+    pub folders: Vec<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -201,7 +209,7 @@ pub struct Setting {
 
 const BOOK: &str = "SELECT id, title, author, format, path, cover, coalesce(chapter, 0),
     coalesce(offset, 0), coalesce(progress, 0), zoom, spread, cover_alone, scroll,
-    pan_x, pan_y, jumps, cover_color, crop, reflow FROM book LEFT JOIN reading ON book_id = id";
+    pan_x, pan_y, jumps, cover_color, crop, reflow, folder FROM book LEFT JOIN reading ON book_id = id";
 
 fn book(r: &Row) -> rusqlite::Result<Book> {
     Ok(Book {
@@ -224,7 +232,27 @@ fn book(r: &Row) -> rusqlite::Result<Book> {
         cover_color: r.get(16)?,
         crop: r.get(17)?,
         reflow: r.get(18)?,
+        folder: r.get(19)?,
     })
+}
+
+/// A group is a relative path: names with `/` between them. It can become a real folder,
+/// so nothing in it may lead elsewhere.
+fn check_folder(path: &str) -> Result<()> {
+    let is_bad = |name: &str| name.is_empty() || name == "." || name == ".." || name.contains('\0');
+    if !path.is_empty() && path.split('/').any(is_bad) {
+        bail!("That is not a name for a group.");
+    }
+    Ok(())
+}
+
+/// Lists a group and those above it.
+fn list_folder(db: &Connection, path: &str) -> rusqlite::Result<()> {
+    let ends = path.match_indices('/').map(|(i, _)| i).chain([path.len()]);
+    for end in ends.filter(|&end| end > 0) {
+        db.execute("INSERT OR IGNORE INTO folder VALUES (?1)", [&path[..end]])?;
+    }
+    Ok(())
 }
 
 fn now() -> i64 {
@@ -267,7 +295,90 @@ impl Store {
         let settings = q
             .query_map([], |r| Ok(Setting { key: r.get(0)?, value: r.get(1)? }))?
             .collect::<rusqlite::Result<_>>()?;
-        Ok(Snapshot { books, tabs, settings })
+        Ok(Snapshot { books, tabs, settings, folders: self.folders()? })
+    }
+
+    pub fn folders(&self) -> Result<Vec<String>> {
+        let mut q = self.db.prepare("SELECT path FROM folder ORDER BY path")?;
+        let folders = q.query_map([], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
+        Ok(folders)
+    }
+
+    pub fn add_folder(&mut self, path: &str) -> Result<()> {
+        check_folder(path)?;
+        let tx = self.db.transaction()?;
+        list_folder(&tx, path)?;
+        Ok(tx.commit()?)
+    }
+
+    /// Puts a book into a group, which comes into being if it must.
+    pub fn set_folder(&mut self, id: i64, path: &str) -> Result<()> {
+        check_folder(path)?;
+        let tx = self.db.transaction()?;
+        list_folder(&tx, path)?;
+        tx.execute("UPDATE book SET folder = ?2 WHERE id = ?1", params![id, path])?;
+        Ok(tx.commit()?)
+    }
+
+    /// Gives a group another path, with all that is in it. A group that is there already
+    /// takes both contents. An empty `to` empties the group into the top of the gallery.
+    pub fn move_folder(&mut self, from: &str, to: &str) -> Result<()> {
+        check_folder(from)?;
+        check_folder(to)?;
+        if from.is_empty() || to.starts_with(&format!("{from}/")) {
+            bail!("A group cannot be moved into itself.");
+        }
+        if from == to {
+            return Ok(());
+        }
+        // What is in `from`: the group itself and all below it.
+        const UNDER: &str = "= ?1 OR substr({}, 1, length(?1) + 1) = ?1 || '/'";
+        let under = |column: &str| format!("{column} {}", UNDER.replace("{}", column));
+        let moved = |path: &str| -> String {
+            match (to, &path[from.len()..]) {
+                ("", rest) => rest.trim_start_matches('/').to_owned(),
+                (to, rest) => format!("{to}{rest}"),
+            }
+        };
+        let tx = self.db.transaction()?;
+        let paths: Vec<String> = {
+            let mut q = tx.prepare(&format!("SELECT path FROM folder WHERE {}", under("path")))?;
+            let rows = q.query_map([from], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
+            rows
+        };
+        let books: Vec<(i64, String)> = {
+            let mut q =
+                tx.prepare(&format!("SELECT id, folder FROM book WHERE {}", under("folder")))?;
+            let rows = q
+                .query_map([from], |r| Ok((r.get(0)?, r.get(1)?)))?
+                .collect::<rusqlite::Result<_>>()?;
+            rows
+        };
+        tx.execute(&format!("DELETE FROM folder WHERE {}", under("path")), [from])?;
+        for path in &paths {
+            list_folder(&tx, &moved(path))?;
+        }
+        for (id, path) in &books {
+            tx.execute("UPDATE book SET folder = ?2 WHERE id = ?1", params![id, moved(path)])?;
+        }
+        Ok(tx.commit()?)
+    }
+
+    /// Takes groups off the list. Books keep theirs, so only empty groups go this way.
+    pub fn drop_folders(&mut self, paths: &[String]) -> Result<()> {
+        let tx = self.db.transaction()?;
+        for path in paths {
+            tx.execute("DELETE FROM folder WHERE path = ?1", [path])?;
+        }
+        Ok(tx.commit()?)
+    }
+
+    /// Ends all grouping.
+    pub fn reset_folders(&mut self) -> Result<()> {
+        let tx = self.db.transaction()?;
+        tx.execute("DELETE FROM folder", [])?;
+        tx.execute("UPDATE book SET folder = ''", [])?;
+        Ok(tx.commit()?)
     }
 
     /// The books that were removed from the gallery.

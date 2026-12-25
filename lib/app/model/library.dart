@@ -7,6 +7,11 @@ mixin _Library on _Model, _Settings, _Covers, _Books {
   /// Bookmarks of the folders the user allowed files to be moved out of.
   final _trashFolders = <Uint8List>[];
 
+  void _keepGrant(Uint8List grant) {
+    _trashFolders.add(grant);
+    _db.setSetting(key: 'trashFolders', value: _trashFolders.map(base64Encode).join(','));
+  }
+
   List<Entry> get hiddenFound => [
     for (final e in hidden)
       if (!e.isMissing) e,
@@ -79,10 +84,7 @@ mixin _Library on _Model, _Settings, _Covers, _Books {
     try {
       for (final e in books) {
         final result = await Native.trash(await _db.bookmark(id: e.id), _trashFolders);
-        if (result.grant case final grant?) {
-          _trashFolders.add(grant);
-          _db.setSetting(key: 'trashFolders', value: _trashFolders.map(base64Encode).join(','));
-        }
+        if (result.grant case final grant?) _keepGrant(grant);
         if (result.status == 'cancelled') break;
         if (result.status == 'done') {
           await forget([e]);
@@ -156,6 +158,8 @@ mixin _Library on _Model, _Settings, _Covers, _Books {
     }
     say('“${entry.title}” is in the gallery again');
     unawaited(_makeCovers());
+    // The new file may be in the books folder.
+    unawaited(scanFolder());
   }
 
   /// Lets the user point at the file of a missing book.

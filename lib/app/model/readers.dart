@@ -41,7 +41,7 @@ mixin _Readers on _Model, _Settings, _Progress, _Tabs, _Marks {
   @override
   Future<void> _openReader(BookTab tab, {bool isLaunch = false, String? password}) async {
     final entry = tab.entry;
-    if (tab.reader != null || tab._isOpening || entry.id < 0) return;
+    if (tab.reader != null || tab._isOpening || entry.id < 0 || _moving.contains(entry)) return;
     // Asked already, and only the user can go on.
     if (tab.isLocked && password == null) return;
     tab._isOpening = true;

@@ -52,7 +52,7 @@ class TitleBar extends StatelessWidget {
                   label: 'Home',
                   size: const Size(_button, Sizes.tabHeight),
                   selected: app.active == null,
-                  onTap: () => app.select(null),
+                  onTap: app.goHome,
                 ),
                 const SizedBox(width: _gap),
                 Expanded(
@@ -213,10 +213,10 @@ class _TabsState extends State<_Tabs> {
           height: Sizes.tabHeight,
           child: IconButton(
             Glyph.plus,
-            label: 'Open a book',
+            label: 'New tab',
             size: const Size(_button, Sizes.tabHeight),
             iconSize: 13,
-            onTap: app.chooseFiles,
+            onTap: app.goHome,
           ),
         ),
         for (final tab in order)

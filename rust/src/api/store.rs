@@ -233,6 +233,36 @@ impl Library {
         self.db().remove_mark(id)
     }
 
+    /// The book that a file is, if the library has it.
+    pub fn book_of(&self, path: String) -> Result<Option<i64>> {
+        let print = crate::format::fingerprint(&path)?;
+        self.db().find(&print)
+    }
+
+    pub fn folders(&self) -> Result<Vec<String>> {
+        self.db().folders()
+    }
+
+    pub fn add_folder(&self, path: String) -> Result<()> {
+        self.db().add_folder(&path)
+    }
+
+    pub fn set_folder(&self, id: i64, path: String) -> Result<()> {
+        self.db().set_folder(id, &path)
+    }
+
+    pub fn move_folder(&self, from: String, to: String) -> Result<()> {
+        self.db().move_folder(&from, &to)
+    }
+
+    pub fn drop_folders(&self, paths: Vec<String>) -> Result<()> {
+        self.db().drop_folders(&paths)
+    }
+
+    pub fn reset_folders(&self) -> Result<()> {
+        self.db().reset_folders()
+    }
+
     pub fn set_tabs(&self, ids: Vec<i64>) -> Result<()> {
         self.db().set_tabs(&ids)
     }

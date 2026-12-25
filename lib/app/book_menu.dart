@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import '../core/native.dart';
 import 'app_model.dart';
+import 'group_actions.dart';
 import '../ui/platform.dart';
 
 /// The context menu of a book: in the gallery, on its tab and while reading it.
@@ -20,6 +21,7 @@ Future<void> showBookMenu(AppModel app, Entry entry, Offset at, {BookTab? tab}) 
         ('Open a Second View', () => app.openCopy(tab)),
       ],
       ('Title and Cover…', () => app.edit(entry)),
+      ('Move to Group…', () => showMoveToMenu(app, entry, at)),
       if (!entry.isFinished) ('Mark as Read', () => app.markAsRead(entry)),
       if (entry.isStarted) ('Reset Progress', () => app.resetProgress(entry)),
       if (entry.isMissing)

@@ -10,6 +10,7 @@ import '../ui/controls.dart';
 import '../ui/short_path.dart';
 import '../ui/tokens.dart';
 import 'app_model.dart';
+import 'group_actions.dart';
 import 'system_fonts.dart';
 import 'wallpaper_settings.dart';
 
@@ -98,6 +99,19 @@ class _Row extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+/// A button on a line of its own.
+class _Action extends StatelessWidget {
+  const _Action(this.label, this.onTap);
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Align(alignment: Alignment.centerLeft, child: TextButton(label, onTap: onTap)),
   );
 }
 
@@ -225,6 +239,30 @@ class _GallerySettings extends StatelessWidget {
           ),
         ),
       _Caption('New books in it are added by themselves.'),
+      if (app.booksFolder != null) ...[
+        _Action('Gather All Books Here', () => askGather(app)),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(
+            children: [
+              const Expanded(child: Text('Match Groups to Subfolders')),
+              Switch(
+                isOn: app.isMirroring,
+                label: 'Match Groups to Subfolders',
+                onTap: () => askMirroring(app),
+              ),
+            ],
+          ),
+        ),
+        _Caption(
+          app.isMirroring
+              ? 'Grouping a book in this folder moves its file into a subfolder.'
+              : 'Groups are kept in the library only.',
+        ),
+        _Action('Flatten Folder Structure', () => askFlatten(app)),
+      ],
+      if (app.groups.isNotEmpty) _Action('Reset Groups', () => askResetGroups(app)),
+      if (app.isMovingFiles) _Caption('Moving files…'),
       const _Line(),
       WallpaperSettings(app, _Row.new),
       _Appearance(app),

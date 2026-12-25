@@ -262,7 +262,7 @@ class _FieldState extends State<Field> {
   }
 }
 
-enum Glyph { home, plus, minus, close, back, forward, contents, pages, settings, more, search, bookmark, bookmarked, note, bookmarkAdd, noteAdd, rotate, trash, pagesByWidth, onePage, twoPages, scroll, firstAlone }
+enum Glyph { home, plus, minus, close, back, forward, contents, pages, settings, more, search, bookmark, bookmarked, note, bookmarkAdd, noteAdd, rotate, trash, pagesByWidth, onePage, twoPages, scroll, firstAlone, folder }
 
 class GlyphIcon extends StatelessWidget {
   const GlyphIcon(this.glyph, {super.key, required this.color, this.size = 15});
@@ -349,6 +349,15 @@ class _GlyphPainter extends CustomPainter {
           ..lineTo(4.8, 13.6)
           ..lineTo(11.2, 13.6)
           ..lineTo(11.8, 4.4),
+      Glyph.folder =>
+        Path()
+          ..moveTo(1.8, 3.2)
+          ..lineTo(6.2, 3.2)
+          ..lineTo(7.8, 5)
+          ..lineTo(14.2, 5)
+          ..lineTo(14.2, 13)
+          ..lineTo(1.8, 13)
+          ..close(),
       Glyph.home =>
         Path()
           ..moveTo(1.8, 7.6)

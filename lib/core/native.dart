@@ -155,6 +155,27 @@ abstract final class Native {
     );
   }
 
+  /// Moves the file behind a bookmark to [to], where nothing may be yet. It asks for the
+  /// folder of the file if it must, as [trash] does. A file that was moved comes back
+  /// with its new [PickedFile.bookmark].
+  static Future<({String status, String reason, Uint8List? grant, Uint8List? bookmark})> move(
+    Uint8List bookmark,
+    String to,
+    List<Uint8List> grants,
+  ) async {
+    final r = (await _invoke<Map<Object?, Object?>>('move', {
+      'bookmark': bookmark,
+      'to': to,
+      'grants': grants,
+    }))!;
+    return (
+      status: r['status']! as String,
+      reason: r['reason'] as String? ?? '',
+      grant: r['grant'] as Uint8List?,
+      bookmark: r['bookmark'] as Uint8List?,
+    );
+  }
+
   static Future<void> openFolder(String path) =>
       _invoke('openFolder', {'path': path});
 

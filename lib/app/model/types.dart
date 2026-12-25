@@ -6,12 +6,16 @@ enum SidePanel { contents, bookmarks, notes, search }
 /// Something to be confirmed before it is done.
 typedef Question = ({String title, String text, String action, VoidCallback run});
 
+/// A name asked from the user.
+typedef NamePrompt = ({String title, String initial, String action, ValueChanged<String> run});
+
 /// A book of the gallery.
 class Entry {
   Entry(this.book)
     : path = book.path,
       cover = book.cover,
       title = book.title,
+      folder = book.folder,
       coverColor = book.coverColor,
       crop = book.crop,
       reflow = book.reflow,
@@ -29,6 +33,9 @@ class Entry {
   /// As it was when read from the database. What changes is in the other fields.
   final Book book;
   String path;
+
+  /// The group of the gallery; empty without one.
+  String folder;
 
   /// 0: not made yet, 1: made, 2: the book has none, 3: a picture the user chose.
   Cover cover;

@@ -131,6 +131,12 @@ final class NativeBridge {
       }
       let grants = (args["grants"] as? [FlutterData] ?? []).map(\.data)
       files.trash(data.data, grants: grants, for: window) { result($0) }
+    case "move":
+      guard let data = args["bookmark"] as? FlutterData, let to = args["to"] as? String else {
+        return result(["status": "failed", "reason": "The file is not known."])
+      }
+      let grants = (args["grants"] as? [FlutterData] ?? []).map(\.data)
+      files.move(data.data, to: to, grants: grants, for: window) { result($0) }
     case "fontFamilies":
       // Names with a dot are the system's own, which cannot be asked for by name.
       result(

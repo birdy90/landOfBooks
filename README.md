@@ -15,7 +15,11 @@ app is made for the Mac first; the Linux and Windows ones are newer.
 
 A folder can be chosen in the settings: the app watches it while it runs and adds new books
 from it. Books removed from the gallery, and those whose file is gone, are on their own page:
-there they can be restored, found again, moved to the Trash or forgotten. The wallpaper is one of several drawn patterns or a picture of your own.
+there they can be restored, found again, moved to the Trash or forgotten.
+
+Books can be put into groups, also nested ones. A group is kept in the library only. With a
+books folder, the settings can also move all books into it, keep its subfolders the same as
+the groups for the files that are in it, or bring those files back to its top. The wallpaper is one of several drawn patterns or a picture of your own.
 
 ## Install on macOS from the sources
 
@@ -58,10 +62,13 @@ checksum, and the sources of libarchive, which it checks and compiles. These ste
 the network; later builds do not. `script/install.sh` builds the app and puts it into
 `/Applications`.
 
-    flutter analyze lib
+    flutter analyze lib test
+    cargo build --release --manifest-path rust/Cargo.toml   # the core the Flutter tests load
+    flutter test
+    cargo test --release --manifest-path rust/Cargo.toml
     flutter_rust_bridge_codegen generate # after a change in rust/src/api
 
-The second command needs `cargo install flutter_rust_bridge_codegen` with the version in
+The last command needs `cargo install flutter_rust_bridge_codegen` with the version in
 `pubspec.yaml`.
 
 The toolchains may also live inside the project, so that nothing is installed globally:
@@ -93,7 +100,8 @@ On Linux everything is in `~/.local/share/landofbooks`, on Windows in
 - `covers/`: small pictures for the gallery, also the ones chosen by hand
 - `wallpaper/`: a copy of the picture chosen as the wallpaper
 
-Books are never copied or changed; the library remembers where they are. The app has no
+The contents of books are never changed; the library remembers where they are. Files are
+moved only by the actions above and to the Trash. The app has no
 network permission. Passwords of PDF files are not saved.
 
 **Reset:** quit the app and move that folder to the Trash. The app begins with an empty

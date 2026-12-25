@@ -41,6 +41,9 @@ class Book {
   /// PDF and DjVu: the text is set anew to fit the window.
   final bool reflow;
 
+  /// The group of the gallery, see `Snapshot::folders`; empty without one.
+  final String folder;
+
   const Book({
     required this.id,
     required this.title,
@@ -61,6 +64,7 @@ class Book {
     required this.coverColor,
     required this.crop,
     required this.reflow,
+    required this.folder,
   });
 
   @override
@@ -83,7 +87,8 @@ class Book {
       jumps.hashCode ^
       coverColor.hashCode ^
       crop.hashCode ^
-      reflow.hashCode;
+      reflow.hashCode ^
+      folder.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -108,7 +113,8 @@ class Book {
           jumps == other.jumps &&
           coverColor == other.coverColor &&
           crop == other.crop &&
-          reflow == other.reflow;
+          reflow == other.reflow &&
+          folder == other.folder;
 }
 
 /// Whether there is a picture for a book in the gallery.
@@ -214,14 +220,19 @@ class Snapshot {
   final Int64List tabs;
   final List<Setting> settings;
 
+  /// Every group, also the empty ones. Those above a group are listed too.
+  final List<String> folders;
+
   const Snapshot({
     required this.books,
     required this.tabs,
     required this.settings,
+    required this.folders,
   });
 
   @override
-  int get hashCode => books.hashCode ^ tabs.hashCode ^ settings.hashCode;
+  int get hashCode =>
+      books.hashCode ^ tabs.hashCode ^ settings.hashCode ^ folders.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -230,7 +241,8 @@ class Snapshot {
           runtimeType == other.runtimeType &&
           books == other.books &&
           tabs == other.tabs &&
-          settings == other.settings;
+          settings == other.settings &&
+          folders == other.folders;
 }
 
 /// How many pages are next to each other.

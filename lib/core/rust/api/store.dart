@@ -15,6 +15,8 @@ abstract class Library implements RustOpaqueInterface {
   /// Adds a file, or finds the book it already is, and moves it to the front.
   Future<Book> add({required String path, required List<int> bookmark});
 
+  Future<void> addFolder({required String path});
+
   Future<PlatformInt64> addMark({
     required PlatformInt64 book,
     required Mark mark,
@@ -24,10 +26,17 @@ abstract class Library implements RustOpaqueInterface {
   /// that: then this launch stays in the gallery, and the next one tries again.
   Future<bool> beginRestore({required PlatformInt64 id});
 
+  /// The book that a file is, if the library has it.
+  Future<PlatformInt64?> bookOf({required String path});
+
   Future<Uint8List> bookmark({required PlatformInt64 id});
+
+  Future<void> dropFolders({required List<String> paths});
 
   /// The book that was opened at launch has been on screen without harm.
   Future<void> endRestore({required PlatformInt64 id});
+
+  Future<List<String>> folders();
 
   Future<void> forget({required PlatformInt64 id});
 
@@ -52,6 +61,8 @@ abstract class Library implements RustOpaqueInterface {
   });
 
   Future<List<Mark>> marks({required PlatformInt64 book});
+
+  Future<void> moveFolder({required String from, required String to});
 
   static Future<Library> open({required String path}) =>
       RustLib.instance.api.crateApiStoreLibraryOpen(path: path);
@@ -79,6 +90,8 @@ abstract class Library implements RustOpaqueInterface {
   /// Forgets a chosen picture, so that the book's own cover is made again.
   Future<void> resetCover({required PlatformInt64 id});
 
+  Future<void> resetFolders();
+
   Future<void> setCoverColor({required PlatformInt64 id, required int color});
 
   /// Makes the cover of a book from a picture the user chose.
@@ -93,6 +106,8 @@ abstract class Library implements RustOpaqueInterface {
     required String path,
     required List<int> bookmark,
   });
+
+  Future<void> setFolder({required PlatformInt64 id, required String path});
 
   Future<void> setJumps({required PlatformInt64 id, required String jumps});
 

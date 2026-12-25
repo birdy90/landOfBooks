@@ -123,18 +123,21 @@ mixin _Tabs on _Model, _Progress {
     _moved(entry, place, heir.reader?.progress ?? entry.progress);
   }
 
-  void _putAway(BookTab tab) {
+  /// Done once the reader and the access to the file are let go.
+  Future<void> _putAway(BookTab tab) {
+    final done = Completer<void>();
     final reader = tab.reader, path = tab._path;
     tab.reader = null;
     tab._path = null;
     // The view still paints from the reader until the next frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       reader?.dispose();
-      if (path != null) Native.release(path);
+      done.complete(path == null ? null : Native.release(path));
       _tidy?.cancel();
       _tidy = Timer(const Duration(seconds: 1), releaseMemory);
     });
     WidgetsBinding.instance.scheduleFrame();
+    return done.future;
   }
 
   Timer? _tidy;

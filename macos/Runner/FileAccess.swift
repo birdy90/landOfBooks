@@ -46,28 +46,56 @@ final class FileAccess {
     active[path] = entry.count > 1 ? (entry.url, entry.count - 1) : nil
   }
 
-  /// Moves the file behind a bookmark to the Trash. Bookmarks from before the app could
-  /// write do not allow that: then the user is asked, once, to open a folder that holds
-  /// the file. `grants` are the folders opened like this before. Answers with `status`:
-  /// "done", "cancelled" or "failed", then with `reason`; a new folder comes back as
-  /// `grant`, to be kept.
+  /// Moves the file behind a bookmark to the Trash. See `change` for the rest.
   func trash(
     _ data: Data, grants: [Data], for window: NSWindow?,
     _ done: @escaping ([String: Any]) -> Void
+  ) {
+    change(data, grants: grants, for: window, purpose: "to the Trash", done) { url in
+      try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+      return [:]
+    }
+  }
+
+  /// Moves the file behind a bookmark to `path`, where nothing may be yet. The app must
+  /// have access to the folder of `path`. Answers with the new `bookmark` too.
+  func move(
+    _ data: Data, to path: String, grants: [Data], for window: NSWindow?,
+    _ done: @escaping ([String: Any]) -> Void
+  ) {
+    let target = URL(fileURLWithPath: path)
+    change(data, grants: grants, for: window, purpose: "to another folder", done) { [self] url in
+      let files = FileManager.default
+      let isNew = !files.fileExists(atPath: target.path)
+      do {
+        try files.moveItem(at: url, to: target)
+      } catch {
+        // Across disks a move copies first. A copy next to a file that stayed goes.
+        if isNew, files.fileExists(atPath: url.path) { try? files.removeItem(at: target) }
+        throw error
+      }
+      return bookmark(target).map { ["bookmark": $0] } ?? [:]
+    }
+  }
+
+  /// Does something that takes the file behind a bookmark away from its place. Bookmarks
+  /// from before the app could write do not allow that: then the user is asked, once, to
+  /// open a folder that holds the file. `grants` are the folders opened like this before.
+  /// Answers with `status`: "done", "cancelled" or "failed", then with `reason`; a new
+  /// folder comes back as `grant`, to be kept.
+  private func change(
+    _ data: Data, grants: [Data], for window: NSWindow?, purpose: String,
+    _ done: @escaping ([String: Any]) -> Void,
+    _ action: @escaping (URL) throws -> [String: Any]
   ) {
     guard let url = scoped(data) else {
       return done(["status": "failed", "reason": "The file was not found."])
     }
     let path = url.path
-    var error: Error?
     // Through a folder that may be written to, if there is one, else by the file itself.
     let folder = grants.lazy.compactMap(scoped).first { path.hasPrefix($0.path + "/") }
-    if let folder {
-      error = move(path, inside: folder)
-    } else {
-      error = move(path, inside: url)
-    }
-    guard let failure = error else { return done(["status": "done"]) }
+    let first = attempt(path, inside: folder ?? url, action)
+    guard let failure = first.error else { return done(first.result) }
     let code = (failure as NSError).code
     guard code == NSFileWriteNoPermissionError || code == NSFileReadNoPermissionError,
       let window, window.attachedSheet == nil
@@ -78,8 +106,7 @@ final class FileAccess {
     panel.canChooseDirectories = true
     panel.directoryURL = url.deletingLastPathComponent()
     panel.prompt = "Allow"
-    panel.message =
-      "To move “\(url.lastPathComponent)” to the Trash, allow access to its folder."
+    panel.message = "To move “\(url.lastPathComponent)” \(purpose), allow access to its folder."
     panel.beginSheetModal(for: window) { [self] answer in
       // The access comes with the URL: it has to be read from the panel.
       guard answer == .OK, let chosen = panel.url else { return done(["status": "cancelled"]) }
@@ -92,10 +119,11 @@ final class FileAccess {
       let grant = try? chosen.bookmarkData(options: [.withSecurityScope])
       // The sheet must be gone before the next one can come.
       DispatchQueue.main.async { [self] in
-        var result: [String: Any] = ["status": "done"]
-        if let failure = move(path, inside: grant.flatMap(scoped) ?? chosen) {
+        let second = attempt(path, inside: grant.flatMap(scoped) ?? chosen, action)
+        var result = second.result
+        if let failure = second.error {
           result = ["status": "failed", "reason": failure.localizedDescription]
-          NSLog("trash of %@ failed: %@", path, failure as NSError)
+          NSLog("move of %@ failed: %@", path, failure as NSError)
         }
         if let grant { result["grant"] = FlutterData(bytes: grant) }
         done(result)
@@ -110,15 +138,18 @@ final class FileAccess {
       relativeTo: nil, bookmarkDataIsStale: &stale)
   }
 
-  /// Nil when the file at `path` went to the Trash, with the access of `scope` open.
-  private func move(_ path: String, inside scope: URL) -> Error? {
+  /// Runs `action` on the file at `path`, with the access of `scope` open.
+  private func attempt(
+    _ path: String, inside scope: URL, _ action: (URL) throws -> [String: Any]
+  ) -> (result: [String: Any], error: Error?) {
     let isOpen = scope.startAccessingSecurityScopedResource()
     defer { if isOpen { scope.stopAccessingSecurityScopedResource() } }
     do {
-      try FileManager.default.trashItem(at: URL(fileURLWithPath: path), resultingItemURL: nil)
-      return nil
+      var result = try action(URL(fileURLWithPath: path))
+      result["status"] = "done"
+      return (result, nil)
     } catch {
-      return error
+      return ([:], error)
     }
   }
 

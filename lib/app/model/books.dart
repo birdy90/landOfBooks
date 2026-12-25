@@ -2,10 +2,11 @@ part of '../app_model.dart';
 
 /// Bringing books into the library and into tabs.
 mixin _Books on _Model, _Settings, _Covers, _Tabs, _Readers {
-  Future<void> chooseFiles() async => openFiles(await _choose());
+  Future<void> chooseFiles({String into = ''}) async => openFiles(await _choose(), into: into);
 
-  /// Adds files to the library and opens each in a tab.
-  Future<void> openFiles(List<PickedFile> files) async {
+  /// Adds files to the library and opens each in a tab. Those without a group go [into]
+  /// this one.
+  Future<void> openFiles(List<PickedFile> files, {String into = ''}) async {
     for (final file in files) {
       final name = fileName(file.path);
       final bookmark = file.bookmark;
@@ -16,7 +17,9 @@ mixin _Books on _Model, _Settings, _Covers, _Tabs, _Readers {
       }
       try {
         final book = await _db.add(path: access.path, bookmark: bookmark!);
-        await openBook(_adopt(book));
+        final entry = _adopt(book);
+        await _placeNew(entry, into);
+        await openBook(entry);
       } catch (e) {
         _showBroken(access.path, messageOf(e));
       } finally {
@@ -48,6 +51,7 @@ mixin _Books on _Model, _Settings, _Covers, _Tabs, _Readers {
       coverColor: 0,
       crop: false,
       reflow: false,
+      folder: '',
     );
     final tab = BookTab(Entry(book))..error = message;
     tabs.add(tab);
@@ -79,7 +83,8 @@ mixin _Books on _Model, _Settings, _Covers, _Tabs, _Readers {
     var tab = visible.where((t) => t.entry == entry).firstOrNull ?? known.firstOrNull;
     if (tab == null) {
       if (!await _isThere(entry)) return;
-      tab = BookTab(entry)..isRight = sides.isRightLast && tabs.any((t) => t.isRight);
+      // A new tab always goes to the left side.
+      tab = BookTab(entry);
       tabs.add(tab);
       _saveTabs();
     }

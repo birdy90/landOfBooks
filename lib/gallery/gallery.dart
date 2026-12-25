@@ -6,6 +6,8 @@ import 'package:flutter/widgets.dart';
 
 import '../app/app_model.dart';
 import '../app/book_menu.dart';
+import '../app/group_actions.dart';
+import '../app/groups.dart';
 import '../reader/reader.dart' show foldText;
 import '../ui/controls.dart';
 import '../ui/tokens.dart';
@@ -22,15 +24,29 @@ class Gallery extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
-    if (app.entries.isEmpty) return _Empty(app);
+    if (app.entries.isEmpty && app.groups.isEmpty) return _Empty(app);
     return LayoutBuilder(
       builder: (context, box) {
         final (:count, :width, :side) = galleryColumns(box.maxWidth);
         final wanted = foldText(app.query.trim());
+        // A search looks through all below the group on screen.
         final shown = [
           for (final e in app.entries)
-            if (wanted.isEmpty || foldText('${e.title} ${e.book.author}').contains(wanted)) e,
+            if (wanted.isEmpty
+                ? e.folder == app.shelf
+                : isInGroup(e.folder, app.shelf) &&
+                      foldText('${e.title} ${e.book.author}').contains(wanted))
+              e,
         ];
+        final folders = wanted.isEmpty ? app.groupsIn(app.shelf) : const <String>[];
+        final counts = <String, int>{};
+        if (folders.isNotEmpty) {
+          for (final e in app.entries) {
+            for (var g = e.folder; g.isNotEmpty; g = parentOfGroup(g)) {
+              counts[g] = (counts[g] ?? 0) + 1;
+            }
+          }
+        }
         if (app.sortByTitle) {
           shown.sort((a, b) => foldText(a.title).compareTo(foldText(b.title)));
         }
@@ -71,6 +87,8 @@ class Gallery extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 10),
+                    TextButton('New Group', onTap: () => askNewGroup(app)),
+                    const SizedBox(width: 6),
                     if (HiddenBooks.isNeeded(app))
                       TextButton('Hidden & Missing', onTap: () => unawaited(app.showHidden())),
                     const Spacer(),
@@ -84,7 +102,26 @@ class Gallery extends StatelessWidget {
                 ),
               ),
             ),
-            if (groups.isEmpty)
+            if (app.shelf.isNotEmpty)
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(side, 0, side, 24),
+                sliver: SliverToBoxAdapter(child: _Path(app)),
+              ),
+            if (folders.isNotEmpty) ...[
+              BookGrid(
+                count: count,
+                side: side,
+                length: folders.length,
+                tile: (i) => GroupTile(
+                  app,
+                  folders[i],
+                  counts[folders[i]] ?? 0,
+                  key: ValueKey('group ${folders[i]}'),
+                ),
+              ),
+              const SliverPadding(padding: EdgeInsets.only(bottom: 28)),
+            ],
+            if (groups.isEmpty && folders.isEmpty)
               SliverToBoxAdapter(
                 child: Center(
                   child: Text('No books found', style: TextStyle(color: p.quiet)),
@@ -152,6 +189,142 @@ class BookGrid extends StatelessWidget {
   );
 }
 
+/// Where the gallery is: the top and the groups down to the one on screen.
+class _Path extends StatelessWidget {
+  const _Path(this.app);
+  final AppModel app;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final path = <String>[];
+    for (var g = app.shelf; g.isNotEmpty; g = parentOfGroup(g)) {
+      path.insert(0, g);
+    }
+    Widget step(String label, String group, bool isHere) => Semantics(
+      button: !isHere,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => app.openShelf(group),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w600,
+            color: isHere ? p.ink : p.faint,
+          ),
+        ),
+      ),
+    );
+    return Row(
+      children: [
+        IconButton(
+          Glyph.back,
+          label: 'Up one level',
+          onTap: () => app.openShelf(parentOfGroup(app.shelf)),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Wrap(
+            spacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              step('Library', '', false),
+              for (final g in path) ...[
+                Text('/', style: TextStyle(color: p.faint)),
+                step(nameOfGroup(g), g, g == app.shelf),
+              ],
+            ],
+          ),
+        ),
+        MenuButton(onOpen: (at) => showGroupMenu(app, app.shelf, at)),
+      ],
+    );
+  }
+}
+
+/// A group among the books, the size of a cover.
+class GroupTile extends StatelessWidget {
+  const GroupTile(this.app, this.group, this.count, {super.key});
+  final AppModel app;
+  final String group;
+
+  /// Books in it and below.
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return Semantics(
+      button: true,
+      label: 'Group ${nameOfGroup(group)}',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => app.openShelf(group),
+        onSecondaryTapUp: (d) => showGroupMenu(app, group, d.globalPosition),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Align(
+                alignment: Alignment.bottomLeft,
+                child: Hover(
+                  builder: (context, over) => Container(
+                    width: Sizes.coverWidth,
+                    height: Sizes.coverWidth / Sizes.coverRatio,
+                    decoration: BoxDecoration(
+                      color: over
+                          ? p.hover
+                          : app.wallpaper.isOn
+                          ? p.page.withValues(alpha: .6)
+                          : p.ink.withValues(alpha: .04),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: p.divider),
+                    ),
+                    child: Center(child: GlyphIcon(Glyph.folder, color: p.quiet, size: 40)),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(
+              height: Gallery._textHeight,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      nameOfGroup(group),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12.5, height: 1.25, color: p.ink),
+                    ),
+                    const SizedBox(height: 3),
+                    SizedBox(
+                      height: 18,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              count == 1 ? '1 book' : '$count books',
+                              style: TextStyle(fontSize: 11, color: p.faint),
+                            ),
+                          ),
+                          MenuButton(onOpen: (at) => showGroupMenu(app, group, at)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// An empty frame where the next book will be.
 class _AddTile extends StatelessWidget {
   const _AddTile(this.app);
@@ -172,7 +345,7 @@ class _AddTile extends StatelessWidget {
               child: Hover(
                 builder: (context, over) => GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: app.chooseFiles,
+                  onTap: () => app.chooseFiles(into: app.shelf),
                   child: CustomPaint(
                     painter: _Dashed(over ? p.faint : p.divider),
                     child: Container(

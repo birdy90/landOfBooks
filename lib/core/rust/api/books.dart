@@ -14,7 +14,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 // These functions are ignored because they are not marked as `pub`: `hyphenate_blocks`, `image_bytes`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `from`
 
-/// Gives memory that was freed back to macOS. The allocator would keep it for later.
+/// Gives memory that was freed back to the system. The allocator would keep it for
+/// later. Windows does this well enough by itself.
 Future<void> releaseMemory() =>
     RustLib.instance.api.crateApiBooksReleaseMemory();
 

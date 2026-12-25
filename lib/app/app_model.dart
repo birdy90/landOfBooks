@@ -19,6 +19,7 @@ import '../reader/reader.dart';
 import '../ui/platform.dart';
 import '../ui/tokens.dart';
 import 'books_folder.dart';
+import 'groups.dart';
 import 'split.dart';
 import 'wallpaper.dart';
 
@@ -28,6 +29,7 @@ part 'model/base.dart';
 part 'model/books.dart';
 part 'model/covers.dart';
 part 'model/folder.dart';
+part 'model/groups.dart';
 part 'model/input.dart';
 part 'model/library.dart';
 part 'model/marks.dart';
@@ -50,6 +52,7 @@ class AppModel extends _Model
         _Books,
         _Library,
         _Folder,
+        _Groups,
         _Input {
   AppModel._(super.db, super.folder, super.titleBar);
 
@@ -85,6 +88,8 @@ class AppModel extends _Model
     app.startedFirst = settings['startedFirst'] != '0';
     app.showsFormat = settings['showsFormat'] != '0';
     app._folderMark = settings['booksFolder'] ?? '';
+    app.mirrorsFolders = settings['mirrorFolders'] == '1';
+    app.groups.addAll(snapshot.folders);
     for (final mark in (settings['trashFolders'] ?? '').split(',')) {
       if (mark.isNotEmpty) app._trashFolders.add(base64Decode(mark));
     }

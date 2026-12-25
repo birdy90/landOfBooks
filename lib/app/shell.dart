@@ -18,6 +18,7 @@ import 'app_model.dart';
 import 'book_menu.dart';
 import 'book_sheet.dart';
 import '../gallery/hidden_books.dart';
+import 'name_dialog.dart';
 import 'page_tools.dart';
 import 'selection_offer.dart';
 import 'password_sheet.dart';
@@ -184,6 +185,7 @@ class _Shell extends StatelessWidget {
             if (app.notice case final text?) _Notice(text),
             if (app.lost case final entry?) _LostDialog(app, entry),
             if (app.question case final question?) _QuestionDialog(app, question),
+            if (app.prompting case final prompt?) NameDialog(app, prompt, key: ObjectKey(prompt)),
             if (app.editing case final entry?)
               BookSheet(app, entry, key: ObjectKey(entry)),
           ],

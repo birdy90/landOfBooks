@@ -83,7 +83,47 @@ abstract class _Model extends ChangeNotifier {
   final _typing = <Object>{};
   bool get _isTyping => _typing.isNotEmpty;
 
+  /// Every group of the library, also the empty ones.
+  final groups = <String>{};
+
+  /// The group the gallery shows; empty at the top.
+  String shelf = '';
+
+  /// A name to be typed in.
+  NamePrompt? prompting;
+
+  void prompt(NamePrompt p) {
+    prompting = p;
+    notifyListeners();
+  }
+
+  void answerPrompt(String? name) {
+    final p = prompting;
+    prompting = null;
+    notifyListeners();
+    if (name != null) p?.run(name);
+  }
+
+  /// Files are being moved.
+  bool isMovingFiles = false;
+
+  /// Books whose files are being moved, which are not to be opened meanwhile.
+  final _moving = <Entry>{};
+
+  Future<void> _turn = Future.value();
+
+  /// Runs [work] once all work given before it is done.
+  Future<T> _inTurn<T>(Future<T> Function() work) {
+    final result = _turn.then((_) => work());
+    _turn = result.then((_) {}, onError: (_) {});
+    return result;
+  }
+
   // What one part asks of a later one.
+
+  Future<void> scanFolder();
+  Future<void> _placeNew(Entry entry, String into);
+  Future<void> _matchDisk(List<String> books, List<String> groups);
 
   Future<void> _openReader(BookTab tab);
   Future<void> checkFiles();

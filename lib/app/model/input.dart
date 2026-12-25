@@ -21,6 +21,10 @@ mixin _Input on _Model, _Settings, _Progress, _Tabs, _Marks, _Books {
     final reader = active?.reader;
     if (lost != null) {
       forgetLost();
+    } else if (question != null) {
+      answer(false);
+    } else if (prompting != null) {
+      answerPrompt(null);
     } else if (editing != null) {
       edit(null);
     } else if (hasSettings) {
@@ -126,7 +130,7 @@ mixin _Input on _Model, _Settings, _Progress, _Tabs, _Marks, _Books {
   bool hasSettings = false;
 
   /// Something lies over the page and has the events.
-  bool get isCovered => hasSettings || lost != null || question != null;
+  bool get isCovered => hasSettings || lost != null || question != null || prompting != null;
 
   /// A text field has the keyboard, so arrows must not turn pages.
   void setTyping(Object field, bool to) {
