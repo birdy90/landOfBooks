@@ -16,7 +16,8 @@ abstract final class Native {
   static const _channel = MethodChannel('landofbooks/native');
 
   /// Stands in for AppKit on Linux and Windows.
-  static final Desktop? desktop = Platform.isMacOS ? null : Desktop();
+  /// A test sets it to null, to answer the calls in its place.
+  static Desktop? desktop = Platform.isMacOS ? null : Desktop();
 
   static Future<T?> _invoke<T>(String method, [Object? args]) async => desktop == null
       ? _channel.invokeMethod<T>(method, args)

@@ -27,6 +27,11 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           flutter build macos --release
+      - name: Test
+        shell: bash
+        run: |
+          flutter test
+          cargo test --release --locked --manifest-path rust/Cargo.toml --target-dir rust/target
       - name: Pack
         run: |
           codesign --verify --deep --strict build/macos/Build/Products/Release/LandOfBooks.app
@@ -52,6 +57,11 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           flutter build linux --release
+      - name: Test
+        shell: bash
+        run: |
+          flutter test
+          cargo test --release --locked --manifest-path rust/Cargo.toml --target-dir rust/target
       - name: Pack
         run: |
           sudo apt-get install -y patchelf rpm
@@ -100,6 +110,11 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           flutter build windows --release
+      - name: Test
+        shell: bash
+        run: |
+          flutter test
+          cargo test --release --locked --manifest-path rust/Cargo.toml --target-dir rust/target
       - name: Pack
         run: |
           Copy-Item -Recurse build/windows/x64/runner/Release LandOfBooks

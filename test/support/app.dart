@@ -40,13 +40,16 @@ class Sandbox {
   Sandbox._(this.root);
 
   final Directory root;
-  String get support => '${root.path}/support';
+  String get support => at('support');
 
   /// The books folder of the settings.
-  String get books => '${root.path}/books';
+  String get books => at('books');
 
   /// Where files from elsewhere lie.
-  String get away => '${root.path}/away';
+  String get away => at('away');
+
+  /// A path below the test's folder, written as the system writes its paths.
+  String at(String path) => '${root.path}/$path'.replaceAll('/', Platform.pathSeparator);
 
   /// What to choose in the next context menus, by their titles.
   final picks = <String>[];
@@ -66,6 +69,8 @@ class Sandbox {
     for (final folder in [box.support, box.books, box.away]) {
       await Directory(folder).create();
     }
+    // On Linux and Windows the calls would go past the channel.
+    Native.desktop = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('landofbooks/native'),
       box._handle,
@@ -87,7 +92,7 @@ class Sandbox {
         };
       case 'watchFolder':
         // Without watching: a test looks through the folder when it wants to.
-        final path = String.fromCharCodes((args as Map)['bookmark'] as Uint8List);
+        final path = utf8.decode((args as Map)['bookmark'] as Uint8List);
         return Directory(path).existsSync() ? {'path': path} : null;
       case 'popUpMenu':
         menu = ((args as Map)['titles'] as List).cast<String>();
@@ -105,7 +110,7 @@ class Sandbox {
 
   /// A book that is like no other.
   Future<String> book(String path, {String? text}) async {
-    final file = File('${root.path}/$path');
+    final file = File(at(path));
     await file.parent.create(recursive: true);
     await file.writeAsString(text ?? 'The text of $path.\n\nAnd more of it.');
     return file.path;
@@ -117,7 +122,7 @@ class Sandbox {
     final picture = base64Decode(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
     );
-    final file = File('${root.path}/$path');
+    final file = File(at(path));
     await file.parent.create(recursive: true);
     await file.writeAsBytes(
       _zip({
@@ -132,7 +137,7 @@ class Sandbox {
   bool hasFolder(String path) => Directory('${root.path}/$path').existsSync();
 
   static PickedFile picked(String path) =>
-      (path: path, bookmark: Uint8List.fromList(path.codeUnits));
+      (path: path, bookmark: utf8.encode(path));
 
   /// Starts the app as `main` does.
   Future<AppModel> app({bool withFolder = false}) async {

@@ -1,6 +1,15 @@
 LandOfBooks, a quiet, offline reader for PDF, DjVu, EPUB, FB2, MOBI, AZW3, comics (CBZ,
 CBR), TXT, RTF and DOC.
 
+New in 0.2.0:
+
+- **Groups.** Books can be put into groups and groups into groups, by the menu or by
+  dragging. A group is kept in the app's library and moves no file.
+- **The books folder** can gather books from elsewhere, have subfolders that match the
+  groups, be flattened again, or have its groups reset.
+- Dragging a book between the parts of the gallery changes its progress.
+- A new tab opens on the left, and **+** shows the gallery.
+
 The apps are **not signed**, so your system warns about them the first time.
 
 | System | File | How to start |

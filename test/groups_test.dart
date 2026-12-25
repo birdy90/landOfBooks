@@ -62,7 +62,8 @@ void main() {
     await Directory('${root.path}/empty').create();
     await file('only-junk/.DS_Store');
     final found = await lookThrough(root.path);
-    expect(found.books.map((p) => p.substring(root.path.length + 1)), [
+    String relative(String p) => p.substring(root.path.length + 1).replaceAll(Platform.pathSeparator, '/');
+    expect(found.books.map(relative), [
       'a.epub',
       'one/b.fb2.zip',
       'one/two/c.pdf',

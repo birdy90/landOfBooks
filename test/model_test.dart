@@ -101,7 +101,7 @@ void main() {
     test('a book whose file is gone is marked, and found again', () async {
       final app = await appWith(['away/a.txt']);
       final entry = app.named('a.txt');
-      final moved = await File(entry.path).rename('${box.away}/b.txt');
+      final moved = await File(entry.path).rename(box.at('away/b.txt'));
       await app.checkFiles();
       expect(entry.isMissing, isTrue);
       expect(app.missing, [entry]);
@@ -219,7 +219,7 @@ void main() {
       await box.book('books/Disk/b.txt');
       await app.openFiles([Sandbox.picked(await box.book('books/Old/c.txt'))]);
       await app.moveToGroup([app.named('c.txt')], 'Novels');
-      await Directory('${box.books}/Empty').create();
+      await Directory(box.at('books/Empty')).create();
       await app.scanFolder();
       final a = app.named('a.txt');
       await app.moveToGroup([a, app.named('out.txt')], 'Novels');
@@ -241,7 +241,7 @@ void main() {
       expect(app.named('b.txt').folder, 'Disk');
       expect(app.allGroups, isNot(contains('Old')));
       expect(app.allGroups, ['Disk', 'Empty', 'Novels']);
-      expect(a.path, '${box.books}/Novels/a.txt');
+      expect(a.path, box.at('books/Novels/a.txt'));
 
       final again = await box.app(withFolder: true);
       expect(again.isMirroring, isTrue);
@@ -361,7 +361,7 @@ void main() {
       final app = await matched(['books/poems/a.txt']);
       await app.renameGroup('poems', 'Poems');
       expect(app.allGroups, ['Poems']);
-      expect(app.named('a.txt').path, '${box.books}/Poems/a.txt');
+      expect(app.named('a.txt').path, box.at('books/Poems/a.txt'));
       expect(app.entries, hasLength(1));
     });
 
@@ -378,8 +378,8 @@ void main() {
     test('what is moved by hand is followed', () async {
       final app = await matched(['books/a.txt']);
       final id = app.named('a.txt').id;
-      await Directory('${box.books}/hand').create();
-      await File('${box.books}/a.txt').rename('${box.books}/hand/a.txt');
+      await Directory(box.at('books/hand')).create();
+      await File(box.at('books/a.txt')).rename(box.at('books/hand/a.txt'));
       await app.scanFolder();
       expect(app.entries.single.id, id);
       expect(app.entries.single.folder, 'hand');
@@ -389,9 +389,9 @@ void main() {
 
     test('a second copy of a book does not take its place', () async {
       final app = await matched(['books/a.txt']);
-      await box.book('books/copy/a.txt', text: File('${box.books}/a.txt').readAsStringSync());
+      await box.book('books/copy/a.txt', text: File(box.at('books/a.txt')).readAsStringSync());
       await app.scanFolder();
-      expect(app.entries.single.path, '${box.books}/a.txt');
+      expect(app.entries.single.path, box.at('books/a.txt'));
       expect(app.entries.single.folder, '');
     });
 
@@ -401,7 +401,7 @@ void main() {
       expect(app.active!.reader, isNotNull);
       await app.moveToGroup([app.named('a.txt')], 'G');
       await opened(app);
-      expect(app.active!.entry.path, '${box.books}/G/a.txt');
+      expect(app.active!.entry.path, box.at('books/G/a.txt'));
       expect(app.active!.reader, isNotNull);
     });
 
@@ -435,7 +435,7 @@ void main() {
     test('flattening brings every file to the top and keeps the groups', () async {
       final app = await matched(['books/A/a.txt', 'books/A/B/b.txt', 'books/c.txt']);
       // Not books of the library: a second copy, and something else.
-      await box.book('books/D/a.txt', text: File('${box.books}/A/a.txt').readAsStringSync());
+      await box.book('books/D/a.txt', text: File(box.at('books/A/a.txt')).readAsStringSync());
       await box.book('books/E/cover.jpg');
       await app.scanFolder();
       askFlatten(app);
