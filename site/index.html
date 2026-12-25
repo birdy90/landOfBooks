@@ -115,6 +115,7 @@
       <nav aria-label="Page" class="hidden gap-6 text-sm text-muted sm:flex">
         <a href="#reading" class="py-2 hover:text-ink">Reading</a>
         <a href="#more" class="py-2 hover:text-ink">Features</a>
+        <a href="#download" class="py-2 hover:text-ink">Download</a>
       </nav>
       <a href="https://github.com/birdy90/landOfBooks" class="flex h-10 items-center justify-center gap-2 px-4 text-sm max-sm:w-10 max-sm:px-0 rounded-full bg-ink font-semibold text-page hover:opacity-85">
         <svg aria-hidden="true" viewBox="0 0 16 16" class="size-5 fill-current"><path id="github-mark" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27s-1.36.09-2 .27c-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
@@ -134,8 +135,8 @@
         <h1 id="title" tabindex="-1" class="mx-auto mt-8 max-w-3xl font-serif text-4xl font-semibold text-balance sm:text-6xl">A quiet place to read.</h1>
         <p class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-muted">A minimal, source available book reader for many formats. It works fully offline and opens straight to the page you left.</p>
         <ul role="list" class="mt-8 flex flex-wrap justify-center gap-2 text-sm text-muted" aria-label="Supported formats"><li class="rounded-full px-4 py-1.5 ring-1 ring-line">PDF</li><li class="rounded-full px-4 py-1.5 ring-1 ring-line">DjVu</li><li class="rounded-full px-4 py-1.5 ring-1 ring-line">EPUB</li><li class="rounded-full px-4 py-1.5 ring-1 ring-line">FB2</li><li class="rounded-full px-4 py-1.5 ring-1 ring-line">MOBI</li><li class="rounded-full px-4 py-1.5 ring-1 ring-line">AZW3</li><li class="rounded-full px-4 py-1.5 ring-1 ring-line">CBZ</li><li class="rounded-full px-4 py-1.5 ring-1 ring-line">CBR</li><li class="rounded-full px-4 py-1.5 ring-1 ring-line">TXT</li><li class="rounded-full px-4 py-1.5 ring-1 ring-line">RTF</li><li class="rounded-full px-4 py-1.5 ring-1 ring-line">DOC</li></ul>
-        <p class="mt-8"><a href="https://github.com/birdy90/landOfBooks" class="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-ink font-semibold text-page hover:opacity-85"><svg aria-hidden="true" viewBox="0 0 16 16" class="size-5 fill-current"><use href="#github-mark"/></svg>View on GitHub</a></p>
-        <div class="mt-16"><img src="assets/shots/gallery-light.avif" srcset="assets/shots/gallery-light-1200.avif 1200w, assets/shots/gallery-light.avif 2400w" sizes="(min-width: 72rem) 69rem, 100vw" width="2400" height="1560" alt="The gallery: covers of classic books labelled with their formats, with reading progress" class="window dark:hidden" loading="lazy"><img src="assets/shots/gallery-dark.avif" srcset="assets/shots/gallery-dark-1200.avif 1200w, assets/shots/gallery-dark.avif 2400w" sizes="(min-width: 72rem) 69rem, 100vw" width="2400" height="1560" alt="The gallery: covers of classic books labelled with their formats, with reading progress" class="window light:hidden" loading="lazy"></div>
+        <p class="mt-8 flex flex-wrap justify-center gap-3"><a href="#download" class="inline-flex items-center rounded-full bg-ink px-8 py-3 font-semibold text-page hover:opacity-85">Download</a><a href="https://github.com/birdy90/landOfBooks" class="inline-flex items-center gap-3 px-6 py-3 rounded-full font-semibold ring-1 ring-line hover:bg-card"><svg aria-hidden="true" viewBox="0 0 16 16" class="size-5 fill-current"><use href="#github-mark"/></svg>View on GitHub</a></p>
+        <div class="mt-16"><img src="assets/shots/gallery-light.avif" srcset="assets/shots/gallery-light-1200.avif 1200w, assets/shots/gallery-light.avif 2400w" sizes="(min-width: 72rem) 69rem, 100vw" width="2400" height="1560" alt="The gallery: books being read, groups shown as piles of covers, and books not started yet" class="window dark:hidden" loading="lazy"><img src="assets/shots/gallery-dark.avif" srcset="assets/shots/gallery-dark-1200.avif 1200w, assets/shots/gallery-dark.avif 2400w" sizes="(min-width: 72rem) 69rem, 100vw" width="2400" height="1560" alt="The gallery: books being read, groups shown as piles of covers, and books not started yet" class="window light:hidden" loading="lazy"></div>
       </div>
     </div>
 
@@ -193,6 +194,18 @@
       <h2 class="font-serif text-3xl font-semibold sm:text-4xl">The rest of the shelf</h2>
       <ul role="list" class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <li class="rounded-2xl bg-card p-6 ring-1 ring-line">
+            <h3 class="font-serif text-xl font-semibold">Groups</h3>
+            <p class="mt-2 leading-relaxed text-muted">Sort books into groups, and groups into groups. Each one shows as a pile of covers.</p>
+          </li>
+          <li class="rounded-2xl bg-card p-6 ring-1 ring-line">
+            <h3 class="font-serif text-xl font-semibold">Drag and drop</h3>
+            <p class="mt-2 leading-relaxed text-muted">Drag books onto groups, or between the parts of the gallery to mark them started, not started or read.</p>
+          </li>
+          <li class="rounded-2xl bg-card p-6 ring-1 ring-line">
+            <h3 class="font-serif text-xl font-semibold">One folder, if you like</h3>
+            <p class="mt-2 leading-relaxed text-muted">Gather every book into your books folder, with subfolders that match your groups.</p>
+          </li>
+          <li class="rounded-2xl bg-card p-6 ring-1 ring-line">
             <h3 class="font-serif text-xl font-semibold">Tabs</h3>
             <p class="mt-2 leading-relaxed text-muted">Keep several books open, and come back to the same place in each.</p>
           </li>
@@ -202,7 +215,7 @@
           </li>
           <li class="rounded-2xl bg-card p-6 ring-1 ring-line">
             <h3 class="font-serif text-xl font-semibold">Look Up</h3>
-            <p class="mt-2 leading-relaxed text-muted">A gesture on a word opens its definition.</p>
+            <p class="mt-2 leading-relaxed text-muted">On a Mac, a gesture on a word opens its definition.</p>
           </li>
           <li class="rounded-2xl bg-card p-6 ring-1 ring-line">
             <h3 class="font-serif text-xl font-semibold">Crop and reflow</h3>
@@ -214,7 +227,7 @@
           </li>
           <li class="rounded-2xl bg-card p-6 ring-1 ring-line">
             <h3 class="font-serif text-xl font-semibold">Your files stay put</h3>
-            <p class="mt-2 leading-relaxed text-muted">Books are never copied or changed. The library remembers where they are.</p>
+            <p class="mt-2 leading-relaxed text-muted">Books are never changed, and they stay where they are unless you ask the app to move them.</p>
           </li>
       </ul>
     </section>
@@ -223,8 +236,30 @@
       <div class="max-w-2xl">
         <p class="text-sm font-semibold tracking-wide text-blue uppercase">Offline</p>
         <h2 class="mt-3 font-serif text-3xl font-semibold sm:text-4xl">No account. No network.</h2>
-        <p class="mt-4 text-lg leading-relaxed text-muted">The app has no network permission at all. Your library, your place in each book and your notes stay on your device.</p>
+        <p class="mt-4 text-lg leading-relaxed text-muted">The app never goes online. Your library, your place in each book and your notes stay on your device.</p>
       </div>
+    </section>
+    <section id="download" class="mx-auto max-w-6xl px-6 py-16 sm:py-24">
+      <h2 class="font-serif text-3xl font-semibold sm:text-4xl">Download</h2>
+      <ul role="list" class="mt-10 grid gap-4 md:grid-cols-3">
+        <li class="flex flex-col rounded-2xl bg-card p-6 ring-1 ring-line">
+          <h3 class="font-serif text-xl font-semibold">macOS</h3>
+          <p class="mt-2 mb-5 leading-relaxed text-muted">macOS 13 or later, Apple silicon.</p>
+          <a href="https://github.com/birdy90/landOfBooks/releases/latest/download/LandOfBooks-macos-arm64.zip" class="mt-auto self-start rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-page hover:opacity-85">Download for Mac</a>
+        </li>
+        <li class="flex flex-col rounded-2xl bg-card p-6 ring-1 ring-line">
+          <h3 class="font-serif text-xl font-semibold">Windows</h3>
+          <p class="mt-2 mb-5 leading-relaxed text-muted">Windows 10 or later, x64.</p>
+          <a href="https://github.com/birdy90/landOfBooks/releases/latest/download/LandOfBooks-windows-x64.zip" class="mt-auto self-start rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-page hover:opacity-85">Download for Windows</a>
+        </li>
+        <li class="flex flex-col rounded-2xl bg-card p-6 ring-1 ring-line">
+          <h3 class="font-serif text-xl font-semibold">Linux</h3>
+          <p class="mt-2 mb-5 leading-relaxed text-muted">x64. There are also deb, rpm and AppImage packages.</p>
+          <a href="https://github.com/birdy90/landOfBooks/releases/latest/download/LandOfBooks-linux-x64.tar.gz" class="mt-auto self-start rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-page hover:opacity-85">Download tar.gz</a>
+          <a href="https://github.com/birdy90/landOfBooks/releases/latest" class="mt-3 self-start text-sm text-muted underline underline-offset-4 hover:text-ink">All packages</a>
+        </li>
+      </ul>
+      <p class="mt-6 max-w-3xl text-sm leading-relaxed text-muted">The apps are not signed, so your system warns you the first time. The <a href="https://github.com/birdy90/landOfBooks/releases/latest" class="underline underline-offset-4 hover:text-ink">release notes</a> say how to open them. The Windows and Linux versions are new and have had much less use than the Mac one.</p>
     </section>
   </main>
 
