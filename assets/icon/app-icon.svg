@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2D33"/>
+      <stop offset="1" stop-color="#141519"/>
+    </linearGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5CC8FF"/>
+      <stop offset="1" stop-color="#2A8BF2"/>
+    </linearGradient>
+    <linearGradient id="bookmark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFB14A"/>
+      <stop offset="1" stop-color="#FF7A3D"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#ground)"/>
+  <path fill="url(#cover)" d="M496 344C424 282 318 262 212 270C186 272 168 292 168 318V700C168 730 190 750 220 750C322 748 418 768 496 826Z"/>
+  <path fill="url(#bookmark)" d="M348 277C316 270 284 267 252 267V520L300 474L348 520Z"/>
+  <path fill="#FFFFFF" d="M528 344C600 282 706 262 812 270C838 272 856 292 856 318V700C856 730 834 750 804 750C702 748 606 768 528 826Z"/>
+  <g fill="none" stroke="#B9C1CE" stroke-width="32" stroke-linecap="round">
+    <path d="M596 436C652 410 718 398 788 396"/>
+    <path d="M596 524C652 498 718 486 788 484"/>
+    <path d="M596 612C652 586 718 574 788 572"/>
+    <path d="M596 700C626 686 658 676 692 669"/>
+  </g>
+</svg>

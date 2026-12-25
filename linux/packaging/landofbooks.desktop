@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=LandOfBooks
+Comment=A quiet, offline book reader
+Exec=landofbooks %F
+Icon=landofbooks
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/pdf;application/epub+zip;image/vnd.djvu;application/x-fictionbook+xml;application/x-mobipocket-ebook;application/vnd.comicbook+zip;application/vnd.comicbook-rar;
+StartupWMClass=local.landofbooks

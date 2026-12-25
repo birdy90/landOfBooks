@@ -1,0 +1,49 @@
+[package]
+name = "landofbooks_core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+flutter_rust_bridge = "=2.13.0"
+anyhow = "1"
+# `thread_safe` is required even though one thread owns PDFium: without it, 0.9.8 never
+# calls FPDF_InitLibrary and closing a document crashes.
+pdfium-render = { version = "=0.9.8", default-features = false, features = ["pdfium_latest", "thread_safe"] }
+djvu-rs = { version = "=0.46.0", features = ["parallel"] }
+rbook = { version = "=0.7.13", default-features = false, features = ["threadsafe"] }
+quick-xml = { version = "=0.43.0", features = ["escape-html"] }
+rusqlite = { version = "=0.44.0", features = ["bundled"] }
+hyphenation = "0.8"
+encoding_rs = "0.8"
+base64 = "0.22"
+sha1 = "0.10"
+sha2 = "0.10"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp", "bmp"] }
+
+# CSS cascade. Versions must match the ones stylo itself depends on.
+style = { package = "stylo", version = "=0.26.0" }
+style_traits = { package = "stylo_traits", version = "=0.26.0" }
+style_dom = { package = "stylo_dom", version = "=0.26.0" }
+style_config = { package = "stylo_static_prefs", version = "=0.26.0" }
+cssparser = "0.38.0"
+selectors = "=0.44.0"
+web_atoms = "0.3"
+euclid = "0.22"
+app_units = "0.7"
+url = "2.5"
+rust-stemmers = "1"
+cfb = "0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[profile.dev.package."*"]
+opt-level = 2

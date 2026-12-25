@@ -1,0 +1,65 @@
+/* Default look for XHTML and FB2. Book styles override it. */
+html, body, address, article, aside, blockquote, center, dd, div, dl, dt, fieldset,
+figcaption, figure, footer, form, h1, h2, h3, h4, h5, h6, header, hr, main, nav, ol, p,
+pre, section, table, tbody, tfoot, thead, tr, td, th, ul, caption { display: block }
+li { display: list-item }
+head, link, meta, script, style, title, template, noscript, rt, rp { display: none }
+
+p, blockquote, ul, ol, dl, figure, pre { margin: 1em 0 }
+blockquote, figure { margin-left: 2.5em; margin-right: 2.5em }
+dd { margin-left: 2.5em }
+ul, ol { padding-left: 2.5em }
+ul { list-style-type: disc }
+ol { list-style-type: decimal }
+ul ul, ul ol, ol ul, ol ol { margin-top: 0; margin-bottom: 0 }
+h1, h2, h3, h4, h5, h6 { font-weight: bold; break-after: avoid; break-inside: avoid }
+h1 { font-size: 2em; margin: .67em 0 }
+h2 { font-size: 1.5em; margin: .83em 0 }
+h3 { font-size: 1.17em; margin: 1em 0 }
+h4 { margin: 1.33em 0 }
+h5 { font-size: .83em; margin: 1.67em 0 }
+h6 { font-size: .67em; margin: 2.33em 0 }
+b, strong, th { font-weight: bold }
+i, em, cite, dfn, var, address { font-style: italic }
+code, kbd, samp, tt, pre { font-family: monospace; font-size: .9em }
+pre { white-space: pre-wrap }
+small { font-size: .83em }
+big { font-size: 1.17em }
+sub { vertical-align: sub; font-size: .75em }
+sup { vertical-align: super; font-size: .75em }
+u, ins, a[href] { text-decoration: underline }
+s, strike, del { text-decoration: line-through }
+center, caption, th { text-align: center }
+caption { margin: 0 0 .5em }
+table { margin: 1em 0; border-spacing: 2px }
+td, th { padding: .2em .5em; text-indent: 0 }
+td { text-align: left }
+table[border]:not([border="0"]) td, table[border]:not([border="0"]) th { border: 1px solid }
+a[type~="noteref"]:not(sup > a) { vertical-align: super; font-size: .75em }
+sup a[href], sub a[href], a[type~="noteref"], fictionbook a[type="note"] { text-decoration: none }
+hr { margin: 1em 0 }
+
+/* FB2 */
+fictionbook { display: block }
+description, stylesheet, binary { display: none }
+annotation, epigraph, subtitle, poem, stanza, v, text-author, date, empty-line { display: block }
+section > title, body > title, poem > title, stanza > title {
+  display: block; margin: 1.5em 0 1em; font-weight: bold; font-size: 1.4em;
+  text-align: center; break-after: avoid; break-inside: avoid
+}
+fictionbook p { margin: 0; text-indent: 1.5em }
+fictionbook title p, fictionbook subtitle { text-indent: 0; text-align: center }
+section > section > title { font-size: 1.2em }
+subtitle { font-weight: bold; margin: 1em 0; break-after: avoid }
+epigraph, annotation { font-style: italic; margin: 1em 0 1em 30% }
+fictionbook cite { display: block; margin: 1em 2em; font-style: normal }
+poem { margin: 1em 0 1em 2em }
+stanza { margin: .5em 0; break-inside: avoid }
+v { padding-left: 1em; text-indent: -1em }
+text-author, date { text-align: right; font-style: italic }
+empty-line { height: 1em }
+emphasis { font-style: italic }
+strikethrough { text-decoration: line-through }
+fictionbook table { border-collapse: collapse; margin: 1em 0 }
+fictionbook td, fictionbook th { border: 1px solid #888 }
+fictionbook a[type="note"] { vertical-align: super; font-size: .75em }

@@ -1,0 +1,15 @@
+# Project-local toolchains, caches and downloaded binaries
+.tools/
+/vendor/
+
+# Build output
+/build/
+/rust/target/
+.dart_tool/
+.flutter-plugins-dependencies
+.DS_Store
+*.log
+
+# IDE files
+.idea/
+*.iml

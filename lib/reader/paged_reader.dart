@@ -1,0 +1,153 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
+import '../core/native.dart';
+import '../core/rust/page.dart';
+import '../core/rust/store.dart' show Mark, MarkKind, Spread;
+import '../ui/tokens.dart';
+import 'page_source.dart';
+import 'reader.dart';
+
+part 'paged/base.dart';
+part 'paged/layout.dart';
+part 'paged/marks.dart';
+part 'paged/navigation.dart';
+part 'paged/painter.dart';
+part 'paged/rendering.dart';
+part 'paged/search.dart';
+part 'paged/selection.dart';
+part 'paged/strip.dart';
+part 'paged/zoom.dart';
+
+/// A page rendered at some pixel width.
+typedef PageFace = ({int width, ui.Image image});
+
+/// The part of a page on screen, sharp at the current zoom. [area] is in pixels of the
+/// page at [width].
+typedef PageDetail = ({int width, Rect area, ui.Image image});
+
+/// A place between letters: which page, which word, before which letter.
+typedef TextSpot = ({int page, int word, int letter});
+
+/// PDF, DjVu and EPUB with fixed pages. A whole page is rendered at the exact pixels of
+/// its box. When zoomed, that picture is stretched at once, and the visible part is
+/// rendered again on top. When the book is scrolled, the pages are one under another in a
+/// long strip.
+/// Each subject is a file of `paged/`.
+class PagedReader extends _PagedBase
+    with _Geometry, _Strip, _Rendering, _Turning, _Zooming, _Selecting, _Searching, _Marking {
+  PagedReader._(super.place, super.look, super.book);
+
+  factory PagedReader(PageSource book, Place place, BookView look) {
+    final page = place.chapter.clamp(0, book.sizes.length - 1);
+    final offset = page == place.chapter ? place.offset : 0;
+    return PagedReader._((chapter: page, offset: offset), look, book);
+  }
+
+  static const maxZoom = 8.0;
+
+  Future<void>? _lookingForText;
+  bool _hasText = false;
+
+  /// False until text is found. The search starts when this is first asked for.
+  bool get canReflow {
+    _lookingForText ??= _book.hasText().then((found) {
+      _hasText = found;
+      if (found && !isGone) notifyListeners();
+    }, onError: (_) {});
+    return _hasText;
+  }
+
+  /// Two portrait pages side by side; square and wide pages one by one.
+  @override
+  Spread get defaultSpread => _usualAspect < .95 ? Spread.two : Spread.one;
+
+  @override
+  void onPagesChanged() {
+    // The strip and the sheet have different places.
+    visible = const [];
+    _clearDetails();
+    if (_view.isEmpty) return;
+    if (isScroll) _unroll();
+    _show();
+  }
+
+  @override
+  String get status {
+    final now = sheet;
+    final pages = now.length > 1 ? '${now.first + 1}–${now.last + 1}' : '${now.first + 1}';
+    final place = '$pages of ${sizes.length}';
+    return zoom > 1 ? '$place  ·  ${(zoom * 100).round()}%' : place;
+  }
+
+  void _fit(Size view, double ratio) {
+    if (view == _view && ratio == this.ratio) return;
+    final old = _view;
+    if (isScroll) {
+      final top = old.isEmpty ? (page, _hidden) : _stripAt(_edge);
+      // The side of the strip stays too, also for a book that was just opened.
+      final side = old.isEmpty ? look.pan.dx.clamp(0.0, 1.0) : _spotIn(old).dx;
+      _view = view;
+      this.ratio = ratio;
+      if (zoom > 1) _origin = Offset(view.width / 2 - side * _column * zoom, _origin.dy);
+      _hold(top, _edge);
+      visible = _onStrip;
+    } else if (!old.isEmpty && visible.isNotEmpty) {
+      // Keep the middle of the view on the same spot of the page.
+      final middle = _spotIn(old);
+      _view = view;
+      final now = _sheetSize(visible);
+      _origin = _clamp(view.center(Offset.zero) - middle.scale(now.width, now.height));
+    }
+    _view = view;
+    this.ratio = ratio;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!isGone) _show();
+    });
+  }
+
+  final cursor = ValueNotifier<MouseCursor>(MouseCursor.defer);
+
+  @override
+  Widget view(Palette palette, {ColorFilter? tint, bool onWallpaper = false}) => LayoutBuilder(
+    builder: (context, box) {
+      _fit(box.biggest, MediaQuery.devicePixelRatioOf(context));
+      return ListenableBuilder(
+        listenable: Listenable.merge([this, cursor]),
+        builder: (context, child) => MouseRegion(
+          cursor: isNoting ? SystemMouseCursors.precise : cursor.value,
+          onHover: (e) => cursor.value = _linkAt(e.localPosition) != null
+              ? SystemMouseCursors.click
+              : _spotAt(e.localPosition, isOnText: true) == null
+              ? MouseCursor.defer
+              : SystemMouseCursors.text,
+          child: child,
+        ),
+        child: ClipRect(
+          child: CustomPaint(
+            key: pageKey,
+            size: box.biggest,
+            painter: _PagePainter(this, palette, tint),
+          ),
+        ),
+      );
+    },
+  );
+
+  @override
+  void dispose() {
+    _settle?.cancel();
+    if (_keeping?.isActive ?? false) _keep();
+    cursor.dispose();
+    _clearDetails();
+    for (final f in faces.values) {
+      f.image.dispose();
+    }
+    _book.dispose();
+    super.dispose();
+  }
+}

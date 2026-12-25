@@ -1,0 +1,46 @@
+name: landofbooks
+description: "A minimalist offline book reader."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  file_selector_linux: ^0.9.4+1
+  file_selector_platform_interface: ^2.7.0
+  file_selector_windows: ^0.9.3+6
+  flutter:
+    sdk: flutter
+  flutter_rust_bridge: 2.13.0
+  freezed_annotation: ^3.0.0
+
+dev_dependencies:
+  build_runner: ^2.4.0
+  ffigen: any
+  flutter_lints: ^6.0.0
+  freezed: ^3.0.0
+
+flutter:
+  uses-material-design: false
+  assets:
+    - assets/fonts/literata/OFL.txt
+    - assets/fonts/opendyslexic/OFL.txt
+  fonts:
+    - family: Literata
+      fonts:
+        - asset: assets/fonts/literata/Literata.ttf
+        - asset: assets/fonts/literata/Literata-Italic.ttf
+          style: italic
+    - family: OpenDyslexic
+      fonts:
+        - asset: assets/fonts/opendyslexic/OpenDyslexic-Regular.otf
+        - asset: assets/fonts/opendyslexic/OpenDyslexic-Italic.otf
+          style: italic
+        - asset: assets/fonts/opendyslexic/OpenDyslexic-Bold.otf
+          weight: 700
+        - asset: assets/fonts/opendyslexic/OpenDyslexic-Bold-Italic.otf
+          weight: 700
+          style: italic
+  config:
+    enable-macos-arm64-only: true

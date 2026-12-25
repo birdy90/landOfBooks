@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:l="http://www.w3.org/1999/xlink">
+<description><title-info><genre>nonfiction</genre><author><first-name>Land</first-name><last-name>Of Books</last-name></author><book-title>Notes Check</book-title><lang>ru</lang></title-info></description>
+<body><section><title><p>Первая глава</p></title><p>Озеро лежало внизу<a l:href="#n1" type="note">[1]</a>, широкое и неподвижное.</p><p>Тропа вела дальше<a l:href="#n2" type="note">[2]</a>.</p></section>
+<section><title><p>Вторая глава</p></title><p>Вечером стало холодно.</p></section></body>
+<body name="notes"><title><p>Примечания</p></title>
+<section id="n1"><title><p>1</p></title><p>Озеро ледникового <emphasis>происхождения</emphasis>.</p></section>
+<section id="n2"><title><p>2</p></title><p>Тропу проложили лесники.</p></section></body>
+</FictionBook>
