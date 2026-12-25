@@ -15,12 +15,10 @@ env:
 
 jobs:
   macos:
-    runs-on: macos-15
+    # Apple silicon with Xcode 27, which the app's icon can be built with.
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
-      # The app's icon needs Xcode 26.
-      - name: Choose Xcode
-        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
       - name: Install Flutter
         run: |
           git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
