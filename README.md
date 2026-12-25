@@ -9,7 +9,8 @@ The interface is Flutter (Impeller). Parsing, styles, rendering of PDF and DjVu,
 and the library are in Rust, connected with flutter_rust_bridge.
 
 Ready builds are on the [releases page](https://github.com/birdy90/landOfBooks/releases):
-macOS 13 or later on Apple silicon, Windows x64 and Linux x64. They are not signed. The
+macOS 13 or later on Apple silicon, Windows x64, and Linux x64 as deb, rpm, AppImage and
+tar.gz. They are not signed. The
 app is made for the Mac first; the Linux and Windows ones are newer.
 
 A folder can be chosen in the settings: the app watches it while it runs and adds new books

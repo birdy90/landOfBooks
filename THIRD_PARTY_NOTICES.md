@@ -66,8 +66,9 @@ the build copies it into the app, to `Contents/Resources/licenses/libarchive.txt
 The Windows build links [zlib](https://zlib.net) (zlib license) and
 [bzip2](https://sourceware.org/bzip2/) (BSD-style license) into libarchive; their texts are
 in `licenses/zlib.txt` and `licenses/bzip2.txt`. It also carries the Microsoft Visual C++
-runtime files, under Microsoft's terms for redistributable code. On macOS and Linux zlib
-and bzip2 are the system's own.
+runtime files, under Microsoft's terms for redistributable code. The Linux packages also
+carry the bzip2 library of Ubuntu, under the same license. Otherwise zlib and bzip2 are
+the system's own on macOS and Linux.
 
 ## Snowball stemmers
 

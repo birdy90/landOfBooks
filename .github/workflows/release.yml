@@ -54,13 +54,38 @@ jobs:
           flutter build linux --release
       - name: Pack
         run: |
-          cp -R build/linux/x64/release/bundle LandOfBooks
-          cp linux/packaging/* LandOfBooks/
-          tar czf LandOfBooks-linux-x64.tar.gz LandOfBooks
+          sudo apt-get install -y patchelf rpm
+          version="$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)"
+          script/package_linux.sh build/linux/x64/release/bundle "$version" packages
       - uses: actions/upload-artifact@v4
         with:
           name: linux
-          path: LandOfBooks-linux-x64.tar.gz
+          path: packages/*
+
+  # The Linux packages are installed and started on the systems they are for.
+  linux-check:
+    needs: linux
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { image: 'debian:12', kind: deb, file: '*.deb' }
+          - { image: 'debian:13', kind: deb, file: '*.deb' }
+          - { image: 'ubuntu:22.04', kind: deb, file: '*.deb' }
+          - { image: 'ubuntu:24.04', kind: deb, file: '*.deb' }
+          - { image: 'fedora:latest', kind: rpm-dnf, file: '*.rpm' }
+          - { image: 'opensuse/tumbleweed', kind: rpm-zypper, file: '*.rpm' }
+          - { image: 'archlinux:latest', kind: appimage, file: '*.AppImage' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux
+          path: packages
+      - name: Install and start
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work ${{ matrix.image }} \
+            sh -c 'script/check_linux_package.sh ${{ matrix.kind }} packages/${{ matrix.file }}'
 
   windows:
     runs-on: windows-2022
@@ -86,7 +111,7 @@ jobs:
 
   release:
     if: github.ref_type == 'tag'
-    needs: [macos, linux, windows]
+    needs: [macos, linux, linux-check, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -101,6 +126,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd packages
-          sha256sum LandOfBooks-* > SHA256SUMS.txt
+          sha256sum -- * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .
+          sed "s/VERSION/${GITHUB_REF_NAME#v}/g" ../.github/release-notes.md > ../notes.md
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "LandOfBooks ${GITHUB_REF_NAME#v}" --notes-file ../.github/release-notes.md ./*
+            --title "LandOfBooks ${GITHUB_REF_NAME#v}" --notes-file ../notes.md ./*
