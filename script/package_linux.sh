@@ -55,7 +55,7 @@ Homepage: https://github.com/birdy90/landOfBooks
 Description: Quiet, offline book reader
  Reads PDF, DjVu, EPUB, FB2, MOBI, AZW3, comics (CBZ, CBR), TXT, RTF and DOC.
 CONTROL
-dpkg-deb --root-owner-group --build "$deb" "$out/landofbooks_${version}_amd64.deb"
+dpkg-deb --root-owner-group --build "$deb" "$out/LandOfBooks-linux-x64.deb"
 
 # rpm: Fedora and openSUSE. The libraries it needs are found by their file names, which
 # are the same on both; the ones it brings along are neither required nor offered.
@@ -93,7 +93,7 @@ cp -a $tree/. %{buildroot}/
 /usr/share/icons/hicolor/256x256/apps/landofbooks.png
 SPEC
 rpmbuild -bb --define "_topdir $tmp/rpm" "$tmp/landofbooks.spec"
-cp "$tmp"/rpm/RPMS/x86_64/*.rpm "$out/landofbooks-$version-1.x86_64.rpm"
+cp "$tmp"/rpm/RPMS/x86_64/*.rpm "$out/LandOfBooks-linux-x64.rpm"
 
 # AppImage: one file that runs without being installed. GTK 3 is the system's.
 tool() {
@@ -111,4 +111,4 @@ rm "$dir/install.sh"
 ln -s landofbooks "$dir/AppRun"
 cp "$dir/landofbooks.png" "$dir/.DirIcon"
 ARCH=x86_64 "$tmp/appimagetool" --appimage-extract-and-run --no-appstream \
-  --runtime-file "$tmp/runtime" "$dir" "$out/LandOfBooks-$version-x86_64.AppImage"
+  --runtime-file "$tmp/runtime" "$dir" "$out/LandOfBooks-linux-x64.AppImage"
