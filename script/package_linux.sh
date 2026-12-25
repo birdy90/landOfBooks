@@ -48,7 +48,7 @@ Version: $version
 Architecture: amd64
 Maintainer: Grigorii Bederdinov <bederdinov.go@gmail.com>
 Installed-Size: $(du -sk "$tree" | cut -f1)
-Depends: libc6 (>= 2.35), libstdc++6, libgtk-3-0t64 | libgtk-3-0, zlib1g, libglib2.0-bin, xdg-utils, fontconfig
+Depends: libc6 (>= 2.35), libstdc++6, libgtk-3-0t64 | libgtk-3-0, libegl1, libgles2, zlib1g, libglib2.0-bin, xdg-utils, fontconfig
 Section: text
 Priority: optional
 Homepage: https://github.com/birdy90/landOfBooks
@@ -75,6 +75,9 @@ URL: https://github.com/birdy90/landOfBooks
 Requires: /usr/bin/gio
 Requires: /usr/bin/xdg-open
 Requires: /usr/bin/fc-list
+# Flutter loads these while it runs, so they are not found by themselves.
+Requires: libEGL.so.1()(64bit)
+Requires: libGLESv2.so.2()(64bit)
 
 %description
 Reads PDF, DjVu, EPUB, FB2, MOBI, AZW3, comics (CBZ, CBR), TXT, RTF and DOC.
