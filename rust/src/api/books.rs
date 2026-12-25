@@ -42,13 +42,25 @@ impl Picture {
     }
 }
 
-/// Gives memory that was freed back to macOS. The allocator would keep it for later.
+/// Gives memory that was freed back to the system. The allocator would keep it for
+/// later. Windows does this well enough by itself.
 pub fn release_memory() {
-    extern "C" {
-        fn malloc_zone_pressure_relief(zone: *mut std::ffi::c_void, goal: usize) -> usize;
+    #[cfg(target_os = "macos")]
+    {
+        extern "C" {
+            fn malloc_zone_pressure_relief(zone: *mut std::ffi::c_void, goal: usize) -> usize;
+        }
+        // SAFETY: a null zone means all of them, and a goal of 0 as much as possible.
+        unsafe { malloc_zone_pressure_relief(std::ptr::null_mut(), 0) };
     }
-    // SAFETY: a null zone means all of them, and a goal of 0 as much as possible.
-    unsafe { malloc_zone_pressure_relief(std::ptr::null_mut(), 0) };
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    {
+        extern "C" {
+            fn malloc_trim(pad: usize) -> std::ffi::c_int;
+        }
+        // SAFETY: only unused memory of the allocator is given back.
+        unsafe { malloc_trim(0) };
+    }
 }
 
 /// Why a book did not open.
