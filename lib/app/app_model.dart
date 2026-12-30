@@ -127,6 +127,8 @@ class AppModel extends _Model
     // A quit must not leave the marks of work under way: they mean a crash.
     // It stays registered with the binding as long as the app runs.
     AppLifecycleListener(
+      // Back from elsewhere, perhaps from putting books into the folder.
+      onResume: () => unawaited(_watchFolder()),
       onExitRequested: () async {
         await _db.releaseMarks();
         return ui.AppExitResponse.exit;
@@ -144,8 +146,13 @@ class AppModel extends _Model
     addListener(_syncMenu);
     _syncMenu();
     await Native.ready();
-    await checkFiles();
-    await refreshHidden();
+    try {
+      await checkFiles();
+      await refreshHidden();
+    } catch (e) {
+      // The books folder is looked through all the same.
+      debugPrint('check: ${messageOf(e)}');
+    }
     await _watchFolder();
     await _makeCovers();
   }

@@ -60,6 +60,9 @@ class Sandbox {
   /// Calls of the system that the user says no to.
   final refused = <String>{};
 
+  /// Calls of the system that fail the next time.
+  final failing = <String>{};
+
   static Future<Sandbox> make() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await loadTestCore();
@@ -83,6 +86,7 @@ class Sandbox {
   Future<Object?> _handle(MethodCall call) async {
     final args = call.arguments;
     if (refused.contains(call.method)) return {'status': 'cancelled'};
+    if (failing.remove(call.method)) throw PlatformException(code: call.method);
     switch (call.method) {
       case 'start':
         return {

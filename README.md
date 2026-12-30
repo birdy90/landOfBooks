@@ -13,8 +13,8 @@ macOS 13 or later on Apple silicon, Windows x64, and Linux x64 as deb, rpm, AppI
 tar.gz. They are not signed. The
 app is made for the Mac first; the Linux and Windows ones are newer.
 
-A folder can be chosen in the settings: the app watches it while it runs and adds new books
-from it. Books removed from the gallery, and those whose file is gone, are on their own page:
+A folder can be chosen in the settings: the app watches it while it runs, looks through it again
+at launch and each time you come back to the app, and adds new books from it. Books removed from the gallery, and those whose file is gone, are on their own page:
 there they can be restored, found again, moved to the Trash or forgotten.
 
 Books can be put into groups, also nested ones, from their menu or by dragging them onto a

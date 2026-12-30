@@ -205,6 +205,31 @@ void main() {
       await app.scanFolder();
       expect(app.entries, hasLength(3));
     });
+
+    test('coming back to the app finds what was missed', () async {
+      final app = await box.app(withFolder: true);
+      // Gone and back, as a folder that was replaced.
+      await Directory(box.books).delete();
+      await box.book('books/a.txt');
+      expect(app.entries, isEmpty);
+      final binding = TestWidgetsFlutterBinding.instance;
+      for (final state in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+        binding.handleAppLifecycleStateChanged(state);
+      }
+      for (var i = 0; i < 200 && app.entries.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(app.entries, hasLength(1));
+    });
+
+    test('a failed check of the files does not stop the folder', () async {
+      await box.book('books/a.txt');
+      await box.app(withFolder: true);
+      await box.book('books/b.txt');
+      box.failing.add('resolve');
+      final app = await box.app();
+      expect(app.entries, hasLength(2));
+    });
   });
 
   group('groups in the library only', () {

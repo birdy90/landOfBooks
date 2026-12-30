@@ -37,12 +37,21 @@ mixin _Folder on _Model, _Covers {
     _db.setSetting(key: 'booksFolder', value: mark);
   }
 
+  /// Finds the folder anew, watches it and looks through it. A change can be missed
+  /// while the app is away, and a folder can be moved or come back.
   Future<void> _watchFolder() async {
     if (!hasBooksFolder) return;
-    final folder = await Native.watchFolder(base64Decode(_folderMark));
-    booksFolder = folder?.path;
-    if (folder?.bookmark case final fresh?) _keepFolder(base64Encode(fresh));
-    notifyListeners();
+    // In turn: files that are being moved need the access that this gives anew.
+    await _inTurn(() async {
+      final mark = _folderMark;
+      if (mark.isEmpty) return;
+      final folder = await Native.watchFolder(base64Decode(mark));
+      // It may have been taken away, or another one chosen, meanwhile.
+      if (mark != _folderMark) return;
+      booksFolder = folder?.path;
+      if (folder?.bookmark case final fresh?) _keepFolder(base64Encode(fresh));
+      notifyListeners();
+    });
     await scanFolder();
   }
 
