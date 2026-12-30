@@ -14,7 +14,19 @@ import 'group_actions.dart';
 import 'system_fonts.dart';
 import 'wallpaper_settings.dart';
 
-/// A small panel over the bottom bar. Everything in it works at once.
+/// The tabs of the panel.
+enum _Tab {
+  general('General'),
+  library('Library'),
+  display('Display'),
+  wallpaper('Wallpaper');
+
+  const _Tab(this.label);
+  final String label;
+}
+
+/// A panel under its button in the title bar. All settings are in it, a tab for each
+/// subject, and everything works at once.
 class SettingsPanel extends StatefulWidget {
   const SettingsPanel(this.app, {super.key});
   final AppModel app;
@@ -24,8 +36,8 @@ class SettingsPanel extends StatefulWidget {
 }
 
 class _SettingsPanelState extends State<SettingsPanel> {
-  /// Over a book, the settings of the whole app are shown too.
-  bool _showsAll = false;
+  /// Over a book, how it is shown comes first.
+  late _Tab _tab = widget.app.active == null ? _Tab.general : _Tab.display;
 
   @override
   void initState() {
@@ -40,7 +52,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final app = widget.app, reader = app.active?.reader;
+    final app = widget.app;
 
     return Positioned.fill(
       child: Stack(
@@ -54,33 +66,39 @@ class _SettingsPanelState extends State<SettingsPanel> {
           Positioned(
             left: 12,
             right: 12,
-            top: 56,
-            bottom: 60,
+            top: app.titleBar.height + 6,
+            bottom: 12,
             child: Align(
-              alignment: reader == null ? Alignment.center : Alignment.bottomCenter,
+              alignment: Alignment.topLeft,
               child: GestureDetector(
                 onTap: () {},
                 child: Appear(
                   child: Floating(
                     width: 430,
                     padding: const EdgeInsets.fromLTRB(18, 11, 18, 11),
-                    // A low window does not have room for all of it.
-                    child: SingleChildScrollView(
-                      child: reader == null
-                          ? _GallerySettings(app)
-                          : Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _BookSettings(app, reader),
-                                // They end with the appearance, which is for both.
-                                if (_showsAll) _GallerySettings(app) else _Appearance(app),
-                                const SizedBox(height: 4),
-                                TextButton(
-                                  _showsAll ? 'Hide App Settings' : 'Show App Settings',
-                                  onTap: () => setState(() => _showsAll = !_showsAll),
-                                ),
-                              ],
-                            ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Segments(
+                          values: _Tab.values,
+                          value: _tab,
+                          label: (t) => t.label,
+                          onPick: (t) => setState(() => _tab = t),
+                        ),
+                        const SizedBox(height: 6),
+                        // A low window does not have room for all of it.
+                        Flexible(
+                          child: SingleChildScrollView(
+                            key: ValueKey(_tab),
+                            child: switch (_tab) {
+                              _Tab.general => _General(app),
+                              _Tab.library => _Library(app),
+                              _Tab.display => _Display(app),
+                              _Tab.wallpaper => WallpaperSettings(app, _Row.new),
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -162,29 +180,9 @@ class _Caption extends StatelessWidget {
   );
 }
 
-/// Light, dark, or as the system is.
-class _Appearance extends StatelessWidget {
-  const _Appearance(this.app);
-  final AppModel app;
-
-  @override
-  Widget build(BuildContext context) {
-    return _Row(
-      'Appearance',
-      Segments(
-        values: const ['system', 'light', 'dark'],
-        value: app.theme,
-        label: (t) => '${t[0].toUpperCase()}${t.substring(1)}',
-        onPick: app.setTheme,
-      ),
-    );
-  }
-}
-
-/// What concerns the gallery and the whole app. Everything about a page is in the book,
-/// where the change can be seen.
-class _GallerySettings extends StatelessWidget {
-  const _GallerySettings(this.app);
+/// What concerns the gallery and the whole app.
+class _General extends StatelessWidget {
+  const _General(this.app);
   final AppModel app;
 
   @override
@@ -235,6 +233,39 @@ class _GallerySettings extends StatelessWidget {
         ),
       ),
       const _Line(),
+      _Row(
+        'Appearance',
+        Segments(
+          values: const ['system', 'light', 'dark'],
+          value: app.theme,
+          label: (t) => '${t[0].toUpperCase()}${t.substring(1)}',
+          onPick: app.setTheme,
+        ),
+      ),
+      _Row(
+        'Drag Pages with Mouse',
+        Switch(
+          isOn: app.dragsPages,
+          label: 'Drag Pages with Mouse',
+          onTap: () => app.setDragsPages(!app.dragsPages),
+        ),
+      ),
+      const _Caption(
+        'Zoomed pages and continuous scroll only. A drag that begins on text selects it.',
+      ),
+    ],
+  );
+}
+
+/// The books folder and what is done with the files in it.
+class _Library extends StatelessWidget {
+  const _Library(this.app);
+  final AppModel app;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
       _Row(
         'Books Folder',
         app.hasBooksFolder
@@ -294,47 +325,48 @@ class _GallerySettings extends StatelessWidget {
       ],
       if (app.groups.isNotEmpty) _Action('Reset Groups', () => askResetGroups(app)),
       if (app.isMovingFiles) _Caption('Moving files…'),
-      const _Line(),
-      WallpaperSettings(app, _Row.new),
-      _Appearance(app),
     ],
   );
 }
 
-/// What concerns the book on screen and all books of its kind.
-class _BookSettings extends StatelessWidget {
-  const _BookSettings(this.app, this.reader);
+/// How books are shown: the one on screen, then all books of each kind, its own first.
+class _Display extends StatelessWidget {
+  const _Display(this.app);
   final AppModel app;
-  final Reader reader;
 
   @override
   Widget build(BuildContext context) {
+    final reader = app.active?.reader;
+    final text = [
+      const _Caption('All books of flowing text'),
+      _TextSettings(app),
+      _Row('Background', _Papers(app.textPaper, (to) => app.setPaper(isFlow: true, to: to))),
+    ];
+    final pages = [
+      const _Caption('All PDF, DjVu and fixed-page books'),
+      _Row(
+        'Page Gap',
+        ListenableBuilder(
+          listenable: Listenable.merge([reader]),
+          builder: (context, _) => Segments(
+            values: const [0, 1, 2],
+            // Until one is picked, it differs with the way the pages are shown.
+            value: reader is PagedReader ? reader.gapLevel : app.pageGap ?? -1,
+            label: (g) => const ['None', 'Smaller', 'Bigger'][g],
+            onPick: app.setPageGap,
+          ),
+        ),
+      ),
+      _Row('Background', _Papers(app.pagePaper, (to) => app.setPaper(isFlow: false, to: to))),
+    ];
+    final isPages = reader != null && !reader.isFlow;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _ThisBook(app, reader),
+        if (reader != null) ...[_ThisBook(app, reader), const _Line()],
+        ...isPages ? pages : text,
         const _Line(),
-        _Caption(
-          reader.isFlow ? 'All books of flowing text' : 'All PDF, DjVu and fixed-page books',
-        ),
-        if (reader.isFlow) _TextSettings(app),
-        if (reader case final PagedReader pages)
-          _Row(
-            'Page Gap',
-            ListenableBuilder(
-              listenable: reader,
-              builder: (context, _) => Segments(
-                values: const [0, 1, 2],
-                value: pages.gapLevel,
-                label: (g) => const ['None', 'Smaller', 'Bigger'][g],
-                onPick: app.setPageGap,
-              ),
-            ),
-          ),
-        _Row('Background', _Papers(app.paperOf(reader), (to) => app.setPaper(reader, to))),
-        // Says why there is nothing about the text.
-        if (!reader.isFlow) _Caption('Pages are fixed: no font or margin settings.'),
-        const _Line(),
+        ...isPages ? text : pages,
       ],
     );
   }

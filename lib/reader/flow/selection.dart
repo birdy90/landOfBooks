@@ -42,16 +42,60 @@ mixin _Selecting on _FlowBase, _Sheets {
     return spot == null ? null : (chapter: under!.part.index, spot: spot);
   }
 
+  /// The drag takes the page along instead of selecting.
+  bool _isMoving = false;
+
+  /// The page and the piece of text under a point of the view.
+  (ShownPage, LaidBlock)? _blockAt(Offset at) {
+    final under = _pageUnder(at);
+    if (under == null) return null;
+    for (final s in under.part.layout!.pages[under.page].slices) {
+      if (s.block.painter != null && s.rect.inflate(4).contains(at - under.at)) {
+        return (under, s.block);
+      }
+    }
+    return null;
+  }
+
   @override
-  void dragStart(Offset at) => _from = _to = _spotAt(at);
+  void dragStart(Offset at, {bool canMove = false}) {
+    _isMoving = canMove && isScroll && _blockAt(at) == null;
+    _from = _to = _isMoving ? null : _spotAt(at);
+  }
 
   @override
   void dragTo(Offset at, Offset delta) {
+    if (_isMoving) {
+      panBy(delta);
+      return;
+    }
     if (_from == null) return;
     final to = _spotAt(at);
     if (to == null || to == _to) return;
     _to = to;
     hit = null;
+    notifyListeners();
+  }
+
+  @override
+  void selectParagraph(Offset at) {
+    final found = _blockAt(at);
+    if (found == null) return;
+    final (under, block) = found;
+    final blocks = under.part.layout!.blocks;
+    // A paragraph may be cut to flow around something.
+    var first = block.index, last = block.index;
+    while (first > 0 && blocks[first].isJoined) {
+      first--;
+    }
+    while (last + 1 < blocks.length && blocks[last + 1].isJoined) {
+      last++;
+    }
+    final end = blocks[last].painter?.plainText.length;
+    if (end == null) return;
+    _clear();
+    _from = (chapter: under.part.index, spot: (block: first, offset: 0));
+    _to = (chapter: under.part.index, spot: (block: last, offset: end));
     notifyListeners();
   }
 

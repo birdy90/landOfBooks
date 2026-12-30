@@ -299,6 +299,9 @@ abstract class Reader extends ChangeNotifier {
   /// One step in or out, or back to normal with 0.
   void zoomStep(int direction);
 
+  /// Sets [BookView.zoom] as close to [to] as it goes.
+  void zoomTo(double to);
+
   /// Text and pages move only when the user has asked for it.
   bool get isScroll => look.scroll;
 
@@ -338,9 +341,13 @@ abstract class Reader extends ChangeNotifier {
   /// Moves the page under the view. False if there is nowhere to go.
   bool panBy(Offset delta) => false;
 
-  /// The mouse goes down at a place in the view and drags.
-  void dragStart(Offset at) {}
+  /// The mouse goes down at a place in the view and drags. With [canMove] a drag that
+  /// does not begin on text takes the page along, where there is somewhere to go.
+  void dragStart(Offset at, {bool canMove = false}) {}
   void dragTo(Offset at, Offset delta) {}
+
+  /// Selects the paragraph under a point of the view.
+  void selectParagraph(Offset at) {}
 
   /// A click at a place in the view.
   void tap(Offset at) {}

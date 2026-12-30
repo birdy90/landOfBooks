@@ -102,22 +102,39 @@ mixin _Selecting on _PagedBase, _Geometry, _Rendering {
     return out;
   }
 
+  bool _canMove = false;
+
   @override
-  void dragStart(Offset at) {
+  void dragStart(Offset at, {bool canMove = false}) {
     _from = _to = _spotAt(at, isOnText: true);
     _isSelecting = _from != null;
+    _canMove = canMove;
   }
 
-  /// Selects when the drag began on text, and otherwise moves the page.
+  /// Selects when the drag began on text, and otherwise moves the page if it may.
   @override
   void dragTo(Offset at, Offset delta) {
     if (!_isSelecting) {
-      panBy(delta);
+      if (_canMove) panBy(delta);
       return;
     }
     final to = _spotAt(at);
     if (to == null || to == _to) return;
     _to = to;
+    hit = null;
+    notifyListeners();
+  }
+
+  @override
+  void selectParagraph(Offset at) {
+    final spot = _spotAt(at, isOnText: true);
+    if (spot == null) return;
+    final all = words[spot.page]!;
+    final size = sizes[spot.page];
+    final (first, last) = paragraphAround(all, spot.word, Size(size.width, size.height));
+    _from = (page: spot.page, word: first, letter: 0);
+    _to = (page: spot.page, word: last, letter: all[last].text.length);
+    _isSelecting = true;
     hit = null;
     notifyListeners();
   }

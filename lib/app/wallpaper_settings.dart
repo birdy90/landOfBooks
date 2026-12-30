@@ -43,6 +43,14 @@ class WallpaperSettings extends StatelessWidget {
                 w.image == null ? 'Choose…' : 'Change…',
                 onTap: () => unawaited(app.chooseWallpaper()),
               ),
+              if (w.image != null)
+                IconButton(
+                  Glyph.close,
+                  label: 'Remove the picture',
+                  size: const Size(24, 24),
+                  iconSize: 9,
+                  onTap: () => unawaited(app.removeWallpaper()),
+                ),
             ],
           ),
         ),

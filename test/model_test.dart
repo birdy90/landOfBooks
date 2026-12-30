@@ -3,10 +3,14 @@ library;
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:landofbooks/app/app_model.dart';
 import 'package:landofbooks/app/group_actions.dart';
+import 'package:landofbooks/core/rust/page.dart';
+import 'package:landofbooks/reader/paged_reader.dart';
 
 import 'support/app.dart';
 
@@ -36,6 +40,50 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 10));
     }
   }
+
+  test('a paragraph is found among the words of a page', () {
+    Word word(String text, double left, double top) => Word(
+      text: text,
+      edges: Float32List(0),
+      joins: false,
+      left: left / 100,
+      top: top / 100,
+      right: (left + 10) / 100,
+      bottom: (top + 2) / 100,
+    );
+    final words = [
+      word('One', 10, 10), word('two', 21, 10), // a line
+      word('three.', 10, 13), // the last one of its paragraph
+      word('Four', 13, 16), word('five', 24, 16), // indented
+      word('six', 10, 19),
+      word('Seven', 10, 30), // after a space
+    ];
+    const page = Size(100, 100);
+    expect(paragraphAround(words, 1, page), (0, 2));
+    expect(paragraphAround(words, 5, page), (3, 5));
+    expect(paragraphAround(words, 6, page), (6, 6));
+  });
+
+  test('clicks in a row are counted', () async {
+    final app = await box.app();
+    Duration at(int ms) => Duration(milliseconds: ms);
+    app.countClick(const Offset(10, 10), at(0));
+    app.countClick(const Offset(11, 10), at(200));
+    app.countClick(const Offset(10, 11), at(400));
+    expect(app.clicks, 3);
+    app.countClick(const Offset(10, 11), at(1400));
+    expect(app.clicks, 1);
+    app.countClick(const Offset(90, 11), at(1500));
+    expect(app.clicks, 1);
+  });
+
+  test('the switch for dragging pages is off, and is kept', () async {
+    final app = await box.app();
+    expect(app.dragsPages, isFalse);
+    app.setDragsPages(true);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect((await box.app()).dragsPages, isTrue);
+  });
 
   group('tabs', () {
     test('a new tab goes to the left, also from the right half', () async {

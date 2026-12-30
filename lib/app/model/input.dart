@@ -8,6 +8,21 @@ mixin _Input on _Model, _Settings, _Progress, _Tabs, _Marks, _Books {
   /// A force click also sends a normal click when the finger lifts. It must do nothing.
   bool hasForceClicked = false;
 
+  /// How many clicks in a row the last press on a page is.
+  int clicks = 0;
+  Offset _clickedAt = Offset.zero;
+  Duration _clickedWhen = Duration.zero;
+
+  void countClick(Offset at, Duration when) {
+    final isNext =
+        clicks > 0 &&
+        when - _clickedWhen < const Duration(milliseconds: 500) &&
+        (at - _clickedAt).distance < 6;
+    clicks = isNext ? clicks + 1 : 1;
+    _clickedAt = at;
+    _clickedWhen = when;
+  }
+
   /// The book under a point of the window.
   Reader? _readerAt(Offset at) =>
       [for (final t in visible) ?t.reader].where((r) => r.isPageAt(at)).firstOrNull;

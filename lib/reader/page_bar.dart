@@ -1,11 +1,14 @@
 import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../app/app_model.dart';
 import '../ui/controls.dart';
 import '../ui/tokens.dart';
+import 'paged_reader.dart';
 import 'reader.dart';
 
 /// Puts a floating bar over the bottom of the page. It shows up when the pointer comes
@@ -30,6 +33,9 @@ class PageBarState extends State<PageBar> {
   int? _aim;
   Timer? _hide;
 
+  /// While the zoom is dragged by its number: the zoom it began with and the way since.
+  ({double zoom, double way})? _zooming;
+
   Reader get reader => widget.reader;
 
   void _onHover(PointerEvent e, double height) {
@@ -46,7 +52,7 @@ class PageBarState extends State<PageBar> {
     if (!isShown || _hide != null) return;
     _hide = Timer(const Duration(milliseconds: 500), () {
       _hide = null;
-      if (mounted && !_isTyping && _aim == null) setState(() => isShown = false);
+      if (mounted && !_isTyping && _aim == null && _zooming == null) setState(() => isShown = false);
     });
   }
 
@@ -54,6 +60,39 @@ class PageBarState extends State<PageBar> {
     setState(() => _isTyping = to);
     widget.app.setTyping(this, to);
     if (!to) _hideSoon();
+  }
+
+  /// A drag that begins on the number changes the zoom as smoothly as a slider would.
+  Widget _zoomNumber(Palette p) {
+    // The bar stays; the next move of the mouse says whether it is still wanted.
+    void end() => _zooming = null;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.resizeLeftRight,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        dragStartBehavior: DragStartBehavior.down,
+        onTap: () => reader.zoomStep(0),
+        onHorizontalDragStart: (_) => _zooming = (zoom: reader.look.zoom, way: 0),
+        onHorizontalDragUpdate: (d) {
+          final now = _zooming;
+          if (now == null) return;
+          final way = now.way + d.delta.dx;
+          _zooming = (zoom: now.zoom, way: way);
+          // Twice as large for each 140 points to the right.
+          reader.zoomTo(now.zoom * math.exp(way / 200));
+        },
+        onHorizontalDragEnd: (_) => end(),
+        onHorizontalDragCancel: end,
+        child: SizedBox(
+          width: 42,
+          height: 28,
+          child: Center(
+            child: Text(reader.zoomLabel, style: TextStyle(fontSize: 12, color: p.quiet)),
+          ),
+        ),
+      ),
+    );
   }
 
   /// One button for each way to show the pages, the current one raised, and a switch
@@ -74,21 +113,21 @@ class PageBarState extends State<PageBar> {
     );
     return [
       track(p.hover, [
+        button(Glyph.onePage, 'One Page', shown == Spread.one, () => reader.setPages(spread: Spread.one)),
+        button(Glyph.twoPages, 'Two Pages', shown == Spread.two, () => reader.setPages(spread: Spread.two)),
         button(
-          Glyph.pagesByWidth,
+          Glyph.pagesAuto,
           'Pages by Window Width',
           shown == Spread.auto,
           () => reader.setPages(spread: Spread.auto),
         ),
-        button(Glyph.onePage, 'One Page', shown == Spread.one, () => reader.setPages(spread: Spread.one)),
-        button(Glyph.twoPages, 'Two Pages', shown == Spread.two, () => reader.setPages(spread: Spread.two)),
         button(Glyph.scroll, 'Continuous Scroll', look.scroll, () => reader.setPages(scroll: true)),
       ]),
       const SizedBox(width: 6),
       // Alone it has no track to stand out from, so it gets one when it is on.
       track(look.coverAlone ? p.hover : const Color(0x00000000), [
         button(
-          Glyph.firstAlone,
+          look.coverAlone ? Glyph.firstAlone : Glyph.firstWithOthers,
           'First Page Alone',
           look.coverAlone,
           () => reader.setPages(coverAlone: !look.coverAlone),
@@ -186,18 +225,7 @@ class PageBarState extends State<PageBar> {
                 iconSize: 12,
                 onTap: () => reader.zoomStep(-1),
               ),
-              SizedBox(
-                width: 42,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => reader.zoomStep(0),
-                  child: Text(
-                    reader.zoomLabel,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: p.quiet),
-                  ),
-                ),
-              ),
+              _zoomNumber(p),
               IconButton(
                 Glyph.plus,
                 label: 'Zoom in',
@@ -205,16 +233,16 @@ class PageBarState extends State<PageBar> {
                 iconSize: 12,
                 onTap: () => reader.zoomStep(1),
               ),
+              // Text has its own width; only pages can be made to fill the window.
+              if (reader case final PagedReader pages)
+                IconButton(
+                  Glyph.fitWidth,
+                  label: 'Fit to Window Width',
+                  size: button,
+                  onTap: pages.fitWidth,
+                ),
               const SizedBox(width: 4),
               ..._layouts(p),
-              const SizedBox(width: 8),
-              IconButton(
-                Glyph.settings,
-                label: 'Settings',
-                size: button,
-                selected: widget.app.hasSettings,
-                onTap: () => widget.app.run('settings'),
-              ),
             ],
           );
         },

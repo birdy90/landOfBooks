@@ -262,7 +262,7 @@ class _FieldState extends State<Field> {
   }
 }
 
-enum Glyph { home, plus, minus, close, back, forward, contents, pages, settings, more, search, bookmark, bookmarked, note, bookmarkAdd, noteAdd, rotate, trash, pagesByWidth, onePage, twoPages, scroll, firstAlone, folder }
+enum Glyph { home, plus, minus, close, back, forward, contents, pages, settings, more, search, bookmark, bookmarked, note, bookmarkAdd, noteAdd, rotate, trash, fitWidth, pagesAuto, onePage, twoPages, scroll, firstAlone, firstWithOthers, folder }
 
 class GlyphIcon extends StatelessWidget {
   const GlyphIcon(this.glyph, {super.key, required this.color, this.size = 15});
@@ -288,7 +288,7 @@ class _GlyphPainter extends CustomPainter {
         Rect.fromLTRB(left, top, right, bottom);
     final path = switch (glyph) {
       // A page between arrows that reach for the sides of the window.
-      Glyph.pagesByWidth =>
+      Glyph.fitWidth =>
         Path()
           ..addRect(box(5.5, 3, 10.5, 13))
           ..moveTo(3, 5.8)
@@ -314,22 +314,37 @@ class _GlyphPainter extends CustomPainter {
           ..lineTo(4, 13.5)
           ..lineTo(12, 13.5)
           ..lineTo(12, 15),
-      // The cover on the right, with nothing beside it.
-      Glyph.firstAlone =>
+      // Two pages, and the dashed edge of a third one.
+      Glyph.pagesAuto =>
         Path()
-          ..addRect(box(8, 3, 14.5, 13))
-          ..moveTo(1.5, 5)
-          ..lineTo(1.5, 3)
-          ..lineTo(3.5, 3)
-          ..moveTo(1.5, 11)
-          ..lineTo(1.5, 13)
-          ..lineTo(3.5, 13)
-          ..moveTo(1.5, 7)
-          ..lineTo(1.5, 9)
-          ..moveTo(5, 3)
-          ..lineTo(6, 3)
-          ..moveTo(5, 13)
-          ..lineTo(6, 13),
+          ..addRect(box(1, 3, 6, 13))
+          ..addRect(box(6, 3, 11, 13))
+          ..moveTo(13, 3)
+          ..lineTo(15, 3)
+          ..lineTo(15, 4.5)
+          ..moveTo(15, 7)
+          ..lineTo(15, 9)
+          ..moveTo(15, 11.5)
+          ..lineTo(15, 13)
+          ..lineTo(13, 13),
+      // The first page alone, or with its neighbor, and below them the next two, which
+      // go on past the edge.
+      Glyph.firstAlone || Glyph.firstWithOthers =>
+        Path()
+          ..addPath(
+            glyph == Glyph.firstAlone
+                ? (Path()..addRect(box(5, 1, 11, 8.5)))
+                : (Path()
+                    ..addRect(box(2, 1, 8, 8.5))
+                    ..addRect(box(8, 1, 14, 8.5))),
+            Offset.zero,
+          )
+          ..moveTo(2, 15)
+          ..lineTo(2, 11.5)
+          ..lineTo(14, 11.5)
+          ..lineTo(14, 15)
+          ..moveTo(8, 11.5)
+          ..lineTo(8, 15),
       // Three quarters of a circle, with the head pointing clockwise.
       Glyph.rotate =>
         Path()

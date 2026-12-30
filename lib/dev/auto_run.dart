@@ -1542,9 +1542,9 @@ class AutoRun {
     r.panBy(const Offset(0, -900));
     await _wait(300);
     await _shot('look-2');
-    app.setPaper(r, Paper.sepia);
+    app.setPaper(isFlow: r.isFlow, to: Paper.sepia);
     await _shot('look-3');
-    app.setPaper(r, Paper.auto);
+    app.setPaper(isFlow: r.isFlow, to: Paper.auto);
     final a = await _open<FlowReader>('Alices');
     a.setPages(scroll: true);
     await a.goTo((chapter: 2, offset: 0));
@@ -1588,7 +1588,7 @@ class AutoRun {
     final alice = await _open<FlowReader>('Alices');
     await alice.goTo((chapter: 2, offset: 0));
     for (final paper in [Paper.sepia, Paper.gray, Paper.black]) {
-      app.setPaper(alice, paper);
+      app.setPaper(isFlow: alice.isFlow, to: paper);
       await _shot('text-${paper.name}');
     }
     final pdf = await _open<PagedReader>('Lamzin');
@@ -1596,12 +1596,12 @@ class AutoRun {
     await _wait(500);
     check('pages have a paper of their own', app.paperOf(pdf) == Paper.white);
     for (final paper in [Paper.sepia, Paper.gray, Paper.black]) {
-      app.setPaper(pdf, paper);
+      app.setPaper(isFlow: pdf.isFlow, to: paper);
       await _shot('pages-${paper.name}');
     }
     final before = <double>[];
     for (final paper in [Paper.white, Paper.black]) {
-      app.setPaper(pdf, paper);
+      app.setPaper(isFlow: pdf.isFlow, to: paper);
       await _wait(200);
       final clock = Stopwatch()..start();
       for (var i = 0; i < 10; i++) {
@@ -1614,8 +1614,8 @@ class AutoRun {
     log(
       '     a turn: white ${before[0].toStringAsFixed(1)}, black ${before[1].toStringAsFixed(1)} ms',
     );
-    app.setPaper(alice, Paper.auto);
-    app.setPaper(pdf, Paper.white);
+    app.setPaper(isFlow: alice.isFlow, to: Paper.auto);
+    app.setPaper(isFlow: pdf.isFlow, to: Paper.white);
     app.run('settings');
     await _shot('settings-papers');
     app.run('settings');

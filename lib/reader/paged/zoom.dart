@@ -32,6 +32,22 @@ mixin _Zooming on _PagedBase, _Geometry, _Strip, _Rendering {
   }
 
   @override
+  void zoomTo(double to) => zoomBy(to / zoom, _view.center(Offset.zero));
+
+  /// Makes the pages on screen as wide as the window, and shows their top.
+  void fitWidth() {
+    if (visible.isEmpty || _view.isEmpty) return;
+    final gaps = isScroll ? 0.0 : _gap * (visible.length - 1);
+    final width = isScroll ? _column : _fitted(visible).width;
+    zoomTo(((_view.width - gaps) / width).clamp(1.0, PagedReader.maxZoom));
+    final size = isScroll ? Size(width * zoom, 0) : _sheetSize(visible);
+    _origin = _clamp(Offset((_view.width - size.width) / 2, isScroll ? _origin.dy : _safe));
+    _keepSoon();
+    _sharpen();
+    notifyListeners();
+  }
+
+  @override
   void zoomStep(int direction) {
     final to = switch (direction) {
       0 => 1.0,

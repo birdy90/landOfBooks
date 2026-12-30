@@ -102,12 +102,6 @@ class Gallery extends StatelessWidget {
                       if (HiddenBooks.isNeeded(app))
                         TextButton('Hidden & Missing', onTap: () => unawaited(app.showHidden())),
                       const Spacer(),
-                      IconButton(
-                        Glyph.settings,
-                        label: 'Settings',
-                        selected: app.hasSettings,
-                        onTap: () => app.run('settings'),
-                      ),
                     ],
                   ),
                 ),

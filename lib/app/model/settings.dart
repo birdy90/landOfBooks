@@ -26,10 +26,19 @@ mixin _Settings on _Model {
   Paper pagePaper = Paper.white;
 
   Paper paperOf(Reader reader) => reader.isFlow ? textPaper : pagePaper;
-  void setPaper(Reader reader, Paper to) {
-    reader.isFlow ? textPaper = to : pagePaper = to;
+  void setPaper({required bool isFlow, required Paper to}) {
+    isFlow ? textPaper = to : pagePaper = to;
     notifyListeners();
-    _db.setSetting(key: reader.isFlow ? 'textPaper' : 'pagePaper', value: to.name);
+    _db.setSetting(key: isFlow ? 'textPaper' : 'pagePaper', value: to.name);
+  }
+
+  /// A drag with the mouse moves a zoomed or scrolled page. Off until asked for.
+  bool dragsPages = false;
+
+  void setDragsPages(bool to) {
+    dragsPages = to;
+    notifyListeners();
+    _db.setSetting(key: 'dragPages', value: to ? '1' : '0');
   }
 
   /// The gallery shows books by title, not the last opened first.
@@ -123,6 +132,18 @@ mixin _Settings on _Model {
     for (final MapEntry(:key, :value) in wallpaper.toSettings().entries) {
       _db.setSetting(key: key, value: value);
     }
+  }
+
+  /// Forgets the user's picture and deletes the copy of it.
+  Future<void> removeWallpaper() async {
+    if (wallpaper.file.isEmpty) return;
+    final copy = File(_wallpaperPath);
+    wallpaper.image = null;
+    setWallpaper((w) {
+      w.file = '';
+      if (w.pattern == Pattern.picture) w.pattern = Pattern.none;
+    });
+    if (copy.existsSync()) await copy.delete();
   }
 
   Future<void> chooseWallpaper() async {

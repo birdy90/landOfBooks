@@ -33,6 +33,54 @@ typedef PageDetail = ({int width, Rect area, ui.Image image});
 /// A place between letters: which page, which word, before which letter.
 typedef TextSpot = ({int page, int word, int letter});
 
+/// The first and last words of the paragraph that has the word [at]. A page gives only
+/// words and their places, so lines are told apart by their heights, and paragraphs by
+/// a wider space, an indent, a change of size or a short last line. [page] gives the
+/// proportions of the page.
+(int, int) paragraphAround(List<Word> words, int at, Size page) {
+  Rect box(Word w) => Rect.fromLTRB(
+    w.left * page.width,
+    w.top * page.height,
+    w.right * page.width,
+    w.bottom * page.height,
+  );
+  final lines = <({int first, int last, Rect area})>[];
+  for (final (i, w) in words.indexed) {
+    final r = box(w), line = lines.lastOrNull;
+    if (line != null) {
+      final a = line.area;
+      final middle = r.center.dy;
+      // A wide space on the same height is another column.
+      if (middle > a.top && middle < a.bottom && r.left >= a.left && r.left - a.right < a.height * 3) {
+        lines.last = (first: line.first, last: i, area: a.expandToInclude(r));
+        continue;
+      }
+    }
+    lines.add((first: i, last: i, area: r));
+  }
+  bool isBreak(int n) {
+    final a = lines[n - 1].area, b = lines[n].area;
+    final height = math.min(a.height, b.height);
+    final gap = b.top - a.bottom;
+    if (b.center.dy <= a.bottom - height / 2 || gap > height * .8) return true;
+    if (b.right < a.left || b.left > a.right) return true;
+    if ((a.height - b.height).abs() > height * .35) return true;
+    // An indent, or the line before ended early.
+    if (b.left - a.left > height * .8) return true;
+    return b.right - a.right > height * 3 && RegExp(r'[.!?:…]["”»)]?$').hasMatch(words[lines[n - 1].last].text);
+  }
+
+  final line = lines.indexWhere((l) => at >= l.first && at <= l.last);
+  var from = line, to = line;
+  while (from > 0 && !isBreak(from)) {
+    from--;
+  }
+  while (to + 1 < lines.length && !isBreak(to + 1)) {
+    to++;
+  }
+  return (lines[from].first, lines[to].last);
+}
+
 /// PDF, DjVu and EPUB with fixed pages. A whole page is rendered at the exact pixels of
 /// its box. When zoomed, that picture is stretched at once, and the visible part is
 /// rendered again on top. When the book is scrolled, the pages are one under another in a

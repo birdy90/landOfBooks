@@ -319,6 +319,7 @@ class _BookView extends StatelessWidget {
                         final isPrimary = e.buttons == kPrimaryButton;
                         if (isPrimary) reader.clearMark();
                         app.pressedAt = isPrimary ? e.localPosition : null;
+                        if (isPrimary) app.countClick(e.localPosition, e.timeStamp);
                       },
                       // A tap gesture is lost when the mouse moves by two points, and a
                       // click on a link often does.
@@ -332,14 +333,22 @@ class _BookView extends StatelessWidget {
                           return;
                         }
                         if (app.openNote != null) app.closeMark();
-                        if ((e.localPosition - from).distance < 5)
+                        if ((e.localPosition - from).distance >= 5) return;
+                        if (app.clicks == 3 && e.kind == PointerDeviceKind.mouse) {
+                          reader.selectParagraph(from);
+                          reader.offersBookmark.value = reader.hasSelection;
+                        } else {
                           reader.tap(from);
+                        }
                       },
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         supportedDevices: const {PointerDeviceKind.mouse},
                         dragStartBehavior: DragStartBehavior.down,
-                        onPanStart: (d) => reader.dragStart(d.localPosition),
+                        onPanStart: (d) => reader.dragStart(
+                          d.localPosition,
+                          canMove: app.dragsPages,
+                        ),
                         onPanUpdate: (d) =>
                             reader.dragTo(d.localPosition, d.delta),
                         onPanEnd: (_) => reader.offersBookmark.value =

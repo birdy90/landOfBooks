@@ -1,6 +1,7 @@
 /// The window as the user sees it: the gallery, its groups, tabs, settings and a book.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
@@ -296,6 +297,7 @@ void main() {
   testWidgets('the settings offer the work on files only with a books folder', (tester) async {
     await start(tester, books: ['away/alpha.cbz']);
     await tester.click(tester.button('Settings'));
+    await tester.click(find.text('Library').last);
     expect(find.text('Books Folder'), findsOneWidget);
     expect(find.text('Gather All Books Here'), findsNothing);
     expect(find.text('Reset Groups'), findsNothing);
@@ -305,6 +307,7 @@ void main() {
   testWidgets('files are gathered, grouped, flattened and reset from the settings', (tester) async {
     await start(tester, books: ['away/alpha.cbz'], withFolder: true);
     await tester.click(tester.button('Settings'));
+    await tester.click(find.text('Library').last);
 
     await tester.click(find.text('Gather All Books Here'));
     await tester.click(find.text('Cancel'));
@@ -328,6 +331,106 @@ void main() {
     await tester.click(find.text('Reset Groups'));
     await tester.click(find.text('Reset Groups').last);
     expect(app.allGroups, isEmpty);
+    await end(tester);
+  });
+
+  testWidgets('one button in the title bar opens the settings everywhere', (tester) async {
+    await start(tester, books: ['away/alpha.cbz']);
+    expect(find.bySemanticsLabel('Settings'), findsOneWidget);
+    await tester.click(tester.button('Settings'));
+    expect(find.text('Sort By'), findsOneWidget);
+    await tester.click(find.text('Display'));
+    expect(find.text('All books of flowing text'), findsOneWidget);
+    expect(find.text('All PDF, DjVu and fixed-page books'), findsOneWidget);
+    await tester.ensureVisible(find.text('Bigger'));
+    await tester.click(find.text('Bigger'));
+    expect(app.pageGap, 2);
+    app.run('settings');
+    await tester.settle();
+    await tester.click(find.byType(BookTile));
+    expect(find.bySemanticsLabel('Settings'), findsOneWidget);
+    await tester.click(tester.button('Settings'));
+    expect(find.text('This book'), findsOneWidget);
+    expect(find.text('Sort By'), findsNothing);
+    await end(tester);
+  });
+
+  /// A book on screen, with its first page ready.
+  Future<PagedReader> openLong(WidgetTester tester) async {
+    await start(tester);
+    await tester.runAsync(() async {
+      await app.openFiles([Sandbox.picked(await box.comic('away/long.cbz', pages: 4))]);
+    });
+    await tester.settle();
+    return app.active!.reader! as PagedReader;
+  }
+
+  testWidgets('a mouse drag moves a zoomed page only when switched on', (tester) async {
+    final reader = await openLong(tester);
+    Future<Rect> drag() async {
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byKey(reader.pageKey)),
+        kind: PointerDeviceKind.mouse,
+      );
+      await gesture.moveBy(const Offset(40, 30));
+      await gesture.moveBy(const Offset(40, 30));
+      await gesture.up();
+      await tester.settle();
+      return reader.boxes.first.$2;
+    }
+
+    reader.zoomTo(4);
+    await tester.settle();
+    final before = reader.boxes.first.$2;
+    expect(await drag(), before);
+    app.setDragsPages(true);
+    await tester.settle();
+    expect(await drag(), isNot(before));
+    await end(tester);
+  });
+
+  testWidgets('the zoom is dragged by its number and fitted to the width', (tester) async {
+    final reader = await openLong(tester);
+    final page = find.byKey(reader.pageKey);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(page));
+    // Near the bottom, so that the bar shows.
+    await mouse.moveTo(tester.getBottomLeft(page) + const Offset(300, -20));
+    await tester.settle();
+
+    await tester.drag(find.text('100%'), const Offset(140, 0), kind: PointerDeviceKind.mouse);
+    await tester.settle();
+    expect(reader.look.zoom, closeTo(2, .05));
+
+    reader.zoomStep(0);
+    await tester.settle();
+    await tester.click(tester.button('Fit to Window Width'));
+    final boxes = reader.boxes;
+    final width = boxes.last.$2.right - boxes.first.$2.left;
+    expect(width, closeTo(tester.getSize(page).width, 1));
+    await mouse.removePointer();
+    await end(tester);
+  });
+
+  testWidgets('an own picture is cleared with its cross', (tester) async {
+    await start(tester);
+    await tester.runAsync(() async {
+      final picture = File(box.at('away/wall.png'));
+      await picture.writeAsBytes(
+        base64Decode(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        ),
+      );
+      await app.useWallpaper(picture.path);
+    });
+    await tester.settle();
+    await tester.click(tester.button('Settings'));
+    await tester.click(find.text('Wallpaper').first);
+    await tester.click(tester.button('Remove the picture'));
+    expect(app.wallpaper.image, isNull);
+    expect(app.wallpaper.isOn, isFalse);
+    expect(find.text('Choose…'), findsOneWidget);
+    expect(Directory(box.at('support/wallpaper')).listSync(), isEmpty);
     await end(tester);
   });
 
@@ -390,16 +493,16 @@ void main() {
     await tester.click(find.text('Bigger'));
     expect(app.pageGap, 2);
 
-    // The settings of the app can be had here too.
+    // The rest is a tab away.
     expect(find.text('Sort By'), findsNothing);
-    await tester.click(find.text('Show App Settings'));
-    for (final title in ['Page Gap', 'Sort By', 'File Type on Covers', 'Books Folder', 'Appearance']) {
+    await tester.click(find.text('General'));
+    for (final title in ['Sort By', 'File Type on Covers', 'Appearance', 'Drag Pages with Mouse']) {
       expect(find.text(title), findsOneWidget, reason: title);
     }
-    await tester.ensureVisible(find.text('Hide App Settings'));
-    await tester.click(find.text('Hide App Settings'));
-    expect(find.text('Sort By'), findsNothing);
-    expect(find.text('Appearance'), findsOneWidget);
+    await tester.click(find.text('Library'));
+    expect(find.text('Books Folder'), findsOneWidget);
+    await tester.click(find.text('Wallpaper').first);
+    expect(find.text('Own Picture'), findsOneWidget);
     await end(tester);
   });
 }

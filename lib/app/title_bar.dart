@@ -9,7 +9,7 @@ import '../ui/tokens.dart';
 import 'app_model.dart';
 import 'book_menu.dart';
 
-/// Tabs next to the traffic lights: home, the open books and a plus.
+/// Tabs next to the traffic lights: home, settings, the open books and a plus.
 class TitleBar extends StatelessWidget {
   const TitleBar(this.app, {super.key});
   final AppModel app;
@@ -27,7 +27,7 @@ class TitleBar extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, box) {
           final left = lights + 14;
-          final start = left + _button + _gap;
+          final start = left + (_button + _gap) * 2;
           const margin = 8.0;
           final strip = math.max(box.maxWidth - start - margin, 0.0);
           // Leave some empty title bar to grab the window by.
@@ -53,6 +53,14 @@ class TitleBar extends StatelessWidget {
                   size: const Size(_button, Sizes.tabHeight),
                   selected: app.active == null,
                   onTap: app.goHome,
+                ),
+                const SizedBox(width: _gap),
+                IconButton(
+                  Glyph.settings,
+                  label: 'Settings',
+                  size: const Size(_button, Sizes.tabHeight),
+                  selected: app.hasSettings,
+                  onTap: () => app.run('settings'),
                 ),
                 const SizedBox(width: _gap),
                 Expanded(

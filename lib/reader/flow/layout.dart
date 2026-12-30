@@ -19,12 +19,20 @@ mixin _Arranging on _FlowBase, _Sheets, _Counting, _Loading, _Scrolling {
   @override
   void zoomStep(int direction) {
     _pinch = 1;
-    final size = switch (direction) {
+    _setSize(switch (direction) {
       0 => _normalSize,
       > 0 => _sizes.firstWhere((s) => s > fontSize + .1, orElse: () => _sizes.last),
       _ => _sizes.lastWhere((s) => s < fontSize - .1, orElse: () => _sizes.first),
-    };
-    if (size == fontSize) return;
+    });
+  }
+
+  /// Any whole size, not only those of the steps.
+  @override
+  void zoomTo(double to) =>
+      _setSize((to * _normalSize).clamp(_sizes.first, _sizes.last).roundToDouble());
+
+  void _setSize(double size) {
+    if ((size - fontSize).abs() < .01) return;
     look = look.copyWith(zoom: size / _normalSize);
     onLook?.call(look);
     if (_view.isEmpty) return;

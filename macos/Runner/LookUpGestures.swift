@@ -11,6 +11,9 @@ final class LookUpGestures {
   /// One press asks only once, although it can arrive by two routes.
   private var hasFired = false
   private var isPressed = false
+  /// The request of a double click waits for a moment: a third click selects the
+  /// paragraph instead.
+  private var doubleClick: DispatchWorkItem?
 
   init(window: NSWindow, request: @escaping (NSPoint, String) -> Bool) {
     self.window = window
@@ -30,11 +33,18 @@ final class LookUpGestures {
   func handle(_ event: NSEvent) -> Bool {
     switch event.type {
     case .leftMouseDown:
+      if event.clickCount > 2 { doubleClick?.cancel() }
       hasFired = false
       isPressed = true
     case .leftMouseUp:
       isPressed = false
-      if event.clickCount == 2, !hasFired { _ = request(event.locationInWindow, "double click") }
+      if event.clickCount == 2, !hasFired {
+        let point = event.locationInWindow
+        let work = DispatchWorkItem { [weak self] in _ = self?.request(point, "double click") }
+        doubleClick = work
+        DispatchQueue.main.asyncAfter(
+          deadline: .now() + min(NSEvent.doubleClickInterval, 0.35), execute: work)
+      }
     case .quickLook:
       // The gesture from System Settings, ready made.
       if isPressed { return fire(event.locationInWindow, "force click") }
