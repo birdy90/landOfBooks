@@ -7,6 +7,18 @@ import '../ui/platform.dart';
 
 /// The context menu of a book: in the gallery, on its tab and while reading it.
 Future<void> showBookMenu(AppModel app, Entry entry, Offset at, {BookTab? tab}) async {
+  // On one of several picked books the menu is about all of them.
+  final count = app.picked.length;
+  if (tab == null && app.active == null && count > 1 && app.isPicked(entry)) {
+    final chosen = await Native.popUpMenu([
+      'Move $count Books to Group…',
+      '-',
+      'Remove $count Books from Library',
+    ], at);
+    if (chosen == 0) await showMoveToMenu(app, app.picked, at);
+    if (chosen == 2) await app.removePicked();
+    return;
+  }
   final actions = <(String, VoidCallback)>[
     // A file that is no book has only its tab.
     if (entry.id > 0) ...[
@@ -21,7 +33,7 @@ Future<void> showBookMenu(AppModel app, Entry entry, Offset at, {BookTab? tab}) 
         ('Open a Second View', () => app.openCopy(tab)),
       ],
       ('Title and Cover…', () => app.edit(entry)),
-      ('Move to Group…', () => showMoveToMenu(app, entry, at)),
+      ('Move to Group…', () => showMoveToMenu(app, [entry], at)),
       if (!entry.isFinished) ('Mark as Read', () => app.markAsRead(entry)),
       if (entry.isStarted) ('Reset Progress', () => app.resetProgress(entry)),
       if (entry.isMissing)

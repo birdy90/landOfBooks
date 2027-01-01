@@ -283,6 +283,107 @@ void main() {
     await end(tester);
   });
 
+  testWidgets('covers are made larger and smaller, and the size is kept', (tester) async {
+    await start(tester, books: ['away/alpha.cbz']);
+    Size cover() => tester.getSize(find.byType(BookCover));
+    Size tile() => tester.getSize(find.byType(BookTile));
+    final usual = tile().width;
+
+    await tester.click(tester.button('Bigger covers'));
+    expect(app.galleryScale, 1.2);
+    expect(tile().width, closeTo(usual * 1.2, .5));
+    // The commands of the menu do the same while no book is on screen.
+    app.run('zoomOut');
+    app.run('zoomOut');
+    await tester.settle();
+    expect(tile().width, closeTo(usual * .85, .5));
+    expect(cover(), isNot(Size.zero));
+    final again = (await tester.runAsync(() => box.app()))!;
+    expect(again.galleryScale, .85);
+    app.run('zoomReset');
+    await tester.settle();
+    expect(tile().width, usual);
+    await end(tester);
+  });
+
+  testWidgets('larger text of the system has room in the gallery', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await start(tester, books: ['away/alpha.cbz']);
+    await tester.runAsync(() => app.createGroup('Novels'));
+    app.zoomGallery(-2);
+    await tester.settle();
+    expect(tester.takeException(), isNull);
+    await end(tester);
+  });
+
+  testWidgets('several books are picked, moved and removed together', (tester) async {
+    await start(tester, books: ['away/a.cbz', 'away/b.cbz', 'away/c.cbz', 'away/d.cbz']);
+    Finder book(String name) =>
+        find.byWidgetPredicate((w) => w is BookTile && w.entry == app.named(name));
+    List<String> picked() => [for (final e in app.picked) e.title]..sort();
+    final modifier = Platform.isMacOS ? LogicalKeyboardKey.metaLeft : LogicalKeyboardKey.controlLeft;
+    Future<void> clickWith(LogicalKeyboardKey key, String name) async {
+      await tester.sendKeyDownEvent(key);
+      await tester.tap(book(name));
+      await tester.sendKeyUpEvent(key);
+      await tester.settle();
+    }
+
+    await tester.click(find.text('Select'));
+    await tester.click(book('a.cbz'));
+    expect(app.active, isNull);
+    expect(picked(), ['a']);
+    await clickWith(LogicalKeyboardKey.shiftLeft, 'c.cbz');
+    expect(picked(), ['a', 'b', 'c']);
+    await tester.click(book('b.cbz'));
+    expect(picked(), ['a', 'c']);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.settle();
+    expect(app.isPicking, isFalse);
+    expect(picked(), isEmpty);
+
+    // Without "Select": a click with the modifier begins.
+    await clickWith(modifier, 'a.cbz');
+    await tester.click(book('b.cbz'));
+    box.picks.add('New Group…');
+    await tester.click(find.text('Move to Group…'));
+    await tester.enterText(find.byType(EditableText).last, 'Pile');
+    await tester.click(find.text('Create'));
+    expect([app.named('a.cbz').folder, app.named('b.cbz').folder], ['Pile', 'Pile']);
+    expect(app.isPicking, isFalse);
+
+    // Dragged together onto a group.
+    await clickWith(modifier, 'c.cbz');
+    await tester.click(book('d.cbz'));
+    final gesture = await tester.startGesture(
+      tester.getCenter(book('c.cbz')),
+      kind: PointerDeviceKind.mouse,
+    );
+    await gesture.moveBy(const Offset(0, 20));
+    await tester.pump();
+    expect(find.textContaining('Drop here'), findsNothing);
+    await gesture.moveTo(tester.getCenter(find.byType(GroupTile)));
+    await tester.pump();
+    await gesture.up();
+    await tester.settle();
+    expect(app.named('c.cbz').folder, 'Pile');
+    expect(app.named('d.cbz').folder, 'Pile');
+
+    await tester.click(find.byType(GroupTile));
+    await tester.click(find.text('Select'));
+    await tester.click(find.text('Pick All'));
+    expect(app.picked, hasLength(4));
+    box.picks.add('Remove 4 Books from Library');
+    await tester.tap(book('a.cbz'), buttons: 2);
+    await tester.settle();
+    expect(app.entries, isEmpty);
+    expect(app.hidden, hasLength(4));
+    expect(box.has('away/a.cbz'), isTrue, reason: 'no file is deleted');
+    expect(app.isPicking, isFalse);
+    await end(tester);
+  });
+
   testWidgets('the plus of the tabs shows the gallery and asks for no file', (tester) async {
     await start(tester, books: ['away/alpha.cbz']);
     await tester.click(find.byType(BookTile));

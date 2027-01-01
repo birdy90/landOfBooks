@@ -86,8 +86,12 @@ class _ShelfDropState extends State<ShelfDrop> {
     return null;
   }
 
+  /// Progress is changed one book at a time, not for a carried handful.
+  bool _isOne(Object data) =>
+      data is Entry && !(widget.app.isPicked(data) && widget.app.picked.length > 1);
+
   Shelf? _change(Object data, Offset point) {
-    if (data is! Entry) return null;
+    if (data is! Entry || !_isOne(data)) return null;
     final shelf = _partAt(point);
     return shelf == null || !shelf.isUsed(widget.app) || shelf == Shelf.of(widget.app, data)
         ? null
@@ -103,7 +107,7 @@ class _ShelfDropState extends State<ShelfDrop> {
     final app = widget.app;
     final carried = DragScroll.carried(context);
     final empty = [
-      if (carried is Entry)
+      if (carried is Entry && _isOne(carried))
         for (final shelf in Shelf.values)
           if (shelf.isUsed(app) && !widget.present.contains(shelf) && shelf != Shelf.of(app, carried))
             shelf,

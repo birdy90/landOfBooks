@@ -12,8 +12,15 @@ import 'groups.dart';
 String _files(int n) => n == 1 ? '1 file' : '$n files';
 
 /// Where a book can go: the top, any group, or a new one.
-Future<void> showMoveToMenu(AppModel app, Entry entry, Offset at) async {
+Future<void> showMoveToMenu(AppModel app, List<Entry> books, Offset at) async {
   final places = ['', ...app.allGroups];
+  final from = {for (final e in books) e.folder};
+  Future<void> move(String group) async {
+    // Once moved, they are no longer where they were picked.
+    app.stopPicking();
+    await app.moveToGroup(books, group);
+  }
+
   final chosen = await Native.popUpMenu(
     [
       for (final g in places) g.isEmpty ? 'Library' : groupLabel(g),
@@ -21,13 +28,13 @@ Future<void> showMoveToMenu(AppModel app, Entry entry, Offset at) async {
       'New Group…',
     ],
     at,
-    checked: [places.indexOf(entry.folder)],
+    checked: [if (from.length == 1) places.indexOf(from.single)],
   );
   if (chosen == null) return;
   if (chosen < places.length) {
-    await app.moveToGroup([entry], places[chosen]);
+    await move(places[chosen]);
   } else {
-    askNewGroup(app, then: (group) => unawaited(app.moveToGroup([entry], group)));
+    askNewGroup(app, then: (group) => unawaited(move(group)));
   }
 }
 

@@ -27,12 +27,15 @@ class GroupTile extends StatelessWidget {
           child: Align(
             alignment: Alignment.bottomLeft,
             child: Hover(
-              builder: (context, over) => _Pile(app, covers, isLit: isOver, isOver: over),
+              builder: (context, over) => _Scaled(
+                app.galleryScale,
+                child: _Pile(app, covers, isLit: isOver, isOver: over),
+              ),
             ),
           ),
         ),
         SizedBox(
-          height: Gallery._textHeight,
+          height: Gallery._below(context),
           child: Padding(
             padding: const EdgeInsets.only(top: 10),
             child: Column(
@@ -59,7 +62,7 @@ class GroupTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 SizedBox(
-                  height: 18,
+                  height: Gallery._line(context),
                   child: Row(
                     children: [
                       Expanded(

@@ -40,7 +40,7 @@ class HiddenBooks extends StatelessWidget {
     final found = app.hiddenFound, missing = app.missing;
     return LayoutBuilder(
       builder: (context, box) {
-        final (:count, :width, :side) = galleryColumns(box.maxWidth);
+        final (:count, :width, :side) = galleryColumns(box.maxWidth, app.galleryScale);
 
         Widget heading(String title, List<Widget> buttons) => SliverPadding(
           padding: EdgeInsets.fromLTRB(side, 12, side, 20),
@@ -64,6 +64,7 @@ class HiddenBooks extends StatelessWidget {
 
         Widget grid(List<Entry> books, List<(String, VoidCallback)> Function(Entry) actions) =>
             BookGrid(
+              scale: app.galleryScale,
               count: count,
               side: side,
               length: books.length,

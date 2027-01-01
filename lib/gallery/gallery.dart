@@ -13,6 +13,7 @@ import '../ui/controls.dart';
 import '../ui/tokens.dart';
 import 'drag.dart';
 import 'hidden_books.dart';
+import 'picking.dart';
 import 'progress_drop.dart';
 
 part 'group_tile.dart';
@@ -25,13 +26,19 @@ class Gallery extends StatelessWidget {
   static const _gap = 32.0;
   static const _textHeight = 62.0;
 
+  /// The room below a cover, which grows with the text size of the system.
+  static double _below(BuildContext context) => MediaQuery.textScalerOf(context).scale(_textHeight);
+
+  /// Of the row with the state of a book.
+  static double _line(BuildContext context) => MediaQuery.textScalerOf(context).scale(18);
+
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     if (app.entries.isEmpty && app.groups.isEmpty) return _Empty(app);
     return LayoutBuilder(
       builder: (context, box) {
-        final (:count, :width, :side) = galleryColumns(box.maxWidth);
+        final (:count, :width, :side) = galleryColumns(box.maxWidth, app.galleryScale);
         final wanted = foldText(app.query.trim());
         // A search looks through all below the group on screen.
         final shown = [
@@ -75,7 +82,11 @@ class Gallery extends StatelessWidget {
           if (sections.isEmpty) sections.add((shelf: Shelf.unread, items: []));
           sections.first.items.insert(0, null);
         }
-        return DragScroll(
+        // The books as they lie on screen.
+        final order = [
+          for (final s in sections) ...s.items.whereType<Entry>(),
+        ];
+        final gallery = DragScroll(
           builder: (context, scroll, keys) => ShelfDrop(
             app,
             parts: keys,
@@ -102,6 +113,21 @@ class Gallery extends StatelessWidget {
                       if (HiddenBooks.isNeeded(app))
                         TextButton('Hidden & Missing', onTap: () => unawaited(app.showHidden())),
                       const Spacer(),
+                      IconButton(
+                        Glyph.minus,
+                        label: 'Smaller covers',
+                        onTap: () => app.zoomGallery(-1),
+                      ),
+                      IconButton(
+                        Glyph.plus,
+                        label: 'Bigger covers',
+                        onTap: () => app.zoomGallery(1),
+                      ),
+                      const SizedBox(width: 6),
+                      TextButton(
+                        app.isPicking ? 'Done' : 'Select',
+                        onTap: app.isPicking ? app.stopPicking : app.startPicking,
+                      ),
                     ],
                   ),
                 ),
@@ -129,6 +155,7 @@ class Gallery extends StatelessWidget {
                         ),
                       ),
                     BookGrid(
+                      scale: app.galleryScale,
                       count: count,
                       side: side,
                       length: section.items.length,
@@ -137,8 +164,8 @@ class Gallery extends StatelessWidget {
                           app,
                           entry,
                           key: ValueKey(entry.id),
-                          picture: BookCover(app, entry),
-                          child: BookTile(app, entry),
+                          picture: _CarriedCovers(app, entry),
+                          child: BookTile(app, entry, order: order),
                         ),
                         final String group => GroupTile(
                           app,
@@ -152,10 +179,24 @@ class Gallery extends StatelessWidget {
                     ),
                   ],
                 ),
-              const SliverPadding(padding: EdgeInsets.only(bottom: 48)),
+              // Room for the bar that lies over the foot while books are picked.
+              SliverPadding(padding: EdgeInsets.only(bottom: app.isPicking ? 96 : 48)),
             ],
           ),
           ),
+        );
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            gallery,
+            if (app.isPicking)
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 16,
+                child: Center(child: PickBar(app, order)),
+              ),
+          ],
         );
       },
     );
@@ -163,9 +204,12 @@ class Gallery extends StatelessWidget {
 }
 
 /// Whole columns of fixed width, centered as a block.
-({int count, double width, double side}) galleryColumns(double room) {
-  final count = ((room - 96 + Gallery._gap) / (Sizes.coverWidth + Gallery._gap)).floor().clamp(1, 12);
-  final width = count * (Sizes.coverWidth + Gallery._gap) - Gallery._gap;
+({int count, double width, double side}) galleryColumns(double room, double scale) {
+  final cover = Sizes.coverWidth * scale;
+  // Small covers may stand in longer rows.
+  final most = (12 / math.min(1, scale)).floor();
+  final count = ((room - 96 + Gallery._gap) / (cover + Gallery._gap)).floor().clamp(1, most);
+  final width = count * (cover + Gallery._gap) - Gallery._gap;
   return (count: count, width: width, side: (room - width) / 2);
 }
 
@@ -176,7 +220,9 @@ class BookGrid extends StatelessWidget {
     required this.side,
     required this.length,
     required this.tile,
+    required this.scale,
   });
+  final double scale;
   final int count;
   final double side;
   final int length;
@@ -191,7 +237,7 @@ class BookGrid extends StatelessWidget {
         crossAxisCount: count,
         crossAxisSpacing: Gallery._gap,
         mainAxisSpacing: 28,
-        mainAxisExtent: Sizes.coverWidth / Sizes.coverRatio + Gallery._textHeight,
+        mainAxisExtent: Sizes.coverWidth / Sizes.coverRatio * scale + Gallery._below(context),
       ),
       itemBuilder: (context, i) => tile(i),
     ),
@@ -281,7 +327,7 @@ class _AddTile extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: onTap,
             child: Container(
-              width: Sizes.coverWidth,
+              width: Sizes.coverWidth * app.galleryScale,
               // Over a wallpaper the frame needs a ground to be seen.
               color: over
                   ? p.hover
@@ -303,8 +349,8 @@ class _AddTile extends StatelessWidget {
           child: Align(
             alignment: Alignment.bottomLeft,
             child: SizedBox(
-              width: Sizes.coverWidth,
-              height: Sizes.coverWidth / Sizes.coverRatio,
+              width: Sizes.coverWidth * app.galleryScale,
+              height: Sizes.coverWidth / Sizes.coverRatio * app.galleryScale,
               child: CustomPaint(
                 foregroundPainter: _Dashed(p.divider),
                 child: Column(
@@ -318,7 +364,7 @@ class _AddTile extends StatelessWidget {
           ),
         ),
         SizedBox(
-          height: Gallery._textHeight,
+          height: Gallery._below(context),
           child: Padding(
             padding: const EdgeInsets.only(top: 10),
             child: Text('Add a group or a book', style: TextStyle(fontSize: 12.5, color: p.faint)),
@@ -390,10 +436,13 @@ class _Empty extends StatelessWidget {
 /// A book by its cover. With [actions] it is not opened by a click: they show over the
 /// cover under the pointer, and take the place of the menu.
 class BookTile extends StatelessWidget {
-  const BookTile(this.app, this.entry, {super.key, this.actions});
+  const BookTile(this.app, this.entry, {super.key, this.actions, this.order = const []});
   final AppModel app;
   final Entry entry;
   final List<(String, VoidCallback)>? actions;
+
+  /// The books around it, for picking a range of them.
+  final List<Entry> order;
 
   String get _state {
     if (entry.isMissing) return 'File not found';
@@ -407,13 +456,18 @@ class BookTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     Widget cover = Opacity(opacity: entry.isMissing ? .4 : 1, child: BookCover(app, entry));
-    if (actions case final actions?) cover = _WithActions(actions, child: cover);
+    cover = _Scaled(app.galleryScale, child: cover);
+    if (actions case final actions?) {
+      cover = _WithActions(actions, child: cover);
+    } else {
+      cover = PickMark(app, entry, child: cover);
+    }
     return Semantics(
       button: actions == null,
       label: entry.title,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: actions == null ? () => app.openBook(entry) : null,
+        onTap: actions == null ? () => clickBook(app, entry, order) : null,
         onSecondaryTapUp: actions == null
             ? (d) => showBookMenu(app, entry, d.globalPosition)
             : null,
@@ -427,7 +481,7 @@ class BookTile extends StatelessWidget {
               ),
             ),
             SizedBox(
-              height: Gallery._textHeight,
+              height: Gallery._below(context),
               child: Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: Column(
@@ -445,7 +499,7 @@ class BookTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     SizedBox(
-                      height: 18,
+                      height: Gallery._line(context),
                       child: Row(
                         children: [
                           Expanded(
@@ -483,6 +537,58 @@ class BookTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Draws a cover, made for its usual size, larger or smaller.
+class _Scaled extends StatelessWidget {
+  const _Scaled(this.scale, {required this.child});
+  final double scale;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    const width = Sizes.coverWidth, height = Sizes.coverWidth / Sizes.coverRatio;
+    return SizedBox(
+      width: width * scale,
+      height: height * scale,
+      child: FittedBox(
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: Align(alignment: Alignment.bottomLeft, child: child),
+        ),
+      ),
+    );
+  }
+}
+
+/// What follows the pointer: the cover, and how many books go with it.
+class _CarriedCovers extends StatelessWidget {
+  const _CarriedCovers(this.app, this.entry);
+  final AppModel app;
+  final Entry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = app.isPicked(entry) ? app.picked.length : 1;
+    final cover = BookCover(app, entry);
+    if (count == 1) return cover;
+    final p = Palette.of(context);
+    return Stack(
+      children: [
+        cover,
+        Positioned(
+          top: 8,
+          right: 8,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(color: p.accent, borderRadius: BorderRadius.circular(14)),
+            child: Text('$count', style: TextStyle(fontSize: 22, color: CoverColors.ink)),
+          ),
+        ),
+      ],
     );
   }
 }

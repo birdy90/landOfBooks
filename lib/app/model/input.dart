@@ -175,7 +175,8 @@ mixin _Input on _Model, _Settings, _Progress, _Tabs, _Marks, _Books {
       'nextTab',
       'previousTab', //
       for (var i = 0; i < tabs.length && i < 7; i++) 'tab${i + 2}',
-      if (reader != null) ...['zoomIn', 'zoomOut', 'zoomReset'],
+      // With no book on screen these size the gallery.
+      if (reader != null || active == null) ...['zoomIn', 'zoomOut', 'zoomReset'],
       // The menu gets the arrows too.
       if (reader != null && !_isTyping && !isCovered) ...['nextPage', 'previousPage'],
       if (reader != null && !_isTyping) 'copy',

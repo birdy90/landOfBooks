@@ -280,7 +280,7 @@ void main() {
       final app = await appWith(['away/a.txt']);
       await app.createGroup('Novels');
       box.picks.add('Novels');
-      await showMoveToMenu(app, app.named('a.txt'), Offset.zero);
+      await showMoveToMenu(app, [app.named('a.txt')], Offset.zero);
       expect(box.menu, ['Library', 'Novels', '-', 'New Group…']);
       expect(app.named('a.txt').folder, 'Novels');
     });

@@ -181,16 +181,28 @@ class DropIntoGroup extends StatelessWidget {
   final Widget Function(bool isOver) builder;
 
   bool _takes(Object data) => switch (data) {
-    final Entry entry => entry.folder != into,
+    final Entry entry => _with(entry).any((e) => e.folder != into),
     final String group => parentOfGroup(group) != into && !isInGroup(into, group),
     _ => false,
   };
+
+  /// A picked book takes the other picked ones along.
+  List<Entry> _with(Entry entry) => app.isPicked(entry) ? app.picked : [entry];
+
+  void _move(List<Entry> books) {
+    final moved = [
+      for (final e in books)
+        if (e.folder != into) e,
+    ];
+    if (books.length > 1 || app.isPicking) app.stopPicking();
+    unawaited(app.moveToGroup(moved, into));
+  }
 
   @override
   Widget build(BuildContext context) => DragTarget<Object>(
     onWillAcceptWithDetails: (d) => _takes(d.data),
     onAcceptWithDetails: (d) => switch (d.data) {
-      final Entry entry => unawaited(app.moveToGroup([entry], into)),
+      final Entry entry => _move(_with(entry)),
       final String group => unawaited(app.moveGroup(group, into)),
       _ => null,
     },

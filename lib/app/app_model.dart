@@ -29,6 +29,7 @@ part 'model/base.dart';
 part 'model/books.dart';
 part 'model/covers.dart';
 part 'model/folder.dart';
+part 'model/gallery_view.dart';
 part 'model/groups.dart';
 part 'model/input.dart';
 part 'model/library.dart';
@@ -53,7 +54,8 @@ class AppModel extends _Model
         _Library,
         _Folder,
         _Groups,
-        _Input {
+        _Input,
+        _GalleryView {
   AppModel._(super.db, super.folder, super.titleBar);
 
   /// Reads what the first screen needs. Opens no book.
@@ -89,6 +91,8 @@ class AppModel extends _Model
     app.showsFormat = settings['showsFormat'] != '0';
     app.dragsPages = settings['dragPages'] == '1';
     app.startedFromAll = settings['startedFromAll'] == '1';
+    final scale = double.tryParse(settings['galleryScale'] ?? '');
+    if (_GalleryView.galleryScales.contains(scale)) app.galleryScale = scale!;
     app._folderMark = settings['booksFolder'] ?? '';
     app.mirrorsFolders = settings['mirrorFolders'] == '1';
     app.groups.addAll(snapshot.folders);
