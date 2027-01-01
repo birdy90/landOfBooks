@@ -290,7 +290,15 @@ void main() {
     Size tile() => tester.getSize(find.byType(BookTile));
     final usual = tile().width;
 
-    await tester.click(tester.button('Bigger covers'));
+    final search = tester.getRect(find.byType(Field));
+    final first = tester.getTopLeft(find.byType(BookTile));
+    await tester.click(tester.button('Settings'));
+    await tester.click(tester.button('More cover size'));
+    // Only the covers change: what is around them stays where it was.
+    expect(tester.getRect(find.byType(Field)), search);
+    app.run('settings');
+    await tester.settle();
+    expect(tester.getTopLeft(find.byType(BookTile)).dy, first.dy);
     expect(app.galleryScale, 1.2);
     expect(tile().width, closeTo(usual * 1.2, .5));
     // The commands of the menu do the same while no book is on screen.
@@ -331,8 +339,8 @@ void main() {
       await tester.settle();
     }
 
-    await tester.click(find.text('Select'));
-    await tester.click(book('a.cbz'));
+    // The circle in the corner of a cover begins.
+    await tester.click(find.bySemanticsLabel('Select a'));
     expect(app.active, isNull);
     expect(picked(), ['a']);
     await clickWith(LogicalKeyboardKey.shiftLeft, 'c.cbz');
@@ -372,7 +380,7 @@ void main() {
     expect(app.named('d.cbz').folder, 'Pile');
 
     await tester.click(find.byType(GroupTile));
-    await tester.click(find.text('Select'));
+    await tester.click(find.bySemanticsLabel('Select a'));
     await tester.click(find.text('Pick All'));
     expect(app.picked, hasLength(4));
     box.picks.add('Remove 4 Books from Library');

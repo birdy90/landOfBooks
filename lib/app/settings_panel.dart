@@ -240,6 +240,10 @@ class _General extends StatelessWidget {
         ),
       ),
       _Row(
+        'Cover Size',
+        _Stepper('${(app.galleryScale * 100).round()}%', 'cover size', app.zoomGallery),
+      ),
+      _Row(
         'Books in Progress First',
         Switch(
           isOn: app.startedFirst,
