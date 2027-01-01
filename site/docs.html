@@ -8,7 +8,7 @@
     try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") || "light dark"; } catch {}
   </script>
   <title>Documentation | LandOfBooks</title>
-  <meta name="description" content="Every setting of the LandOfBooks reader, explained with examples.">
+  <meta name="description" content="What the LandOfBooks reader can do, what it is good for, and every setting.">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <!-- A newer version needs a new hash: openssl dgst -sha384 -binary FILE | openssl base64 -A -->
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js"
@@ -105,6 +105,11 @@
   <script src="theme.js" defer></script>
   <!-- Cookie-free visit statistics -->
   <script defer src="https://cloud.umami.is/script.js" data-website-id="2b423dd9-c740-49dd-8f6a-4e25ca69e6e5"></script>
+  <style>
+    /* One article at a time: the one the address names, or the first. */
+    main article { display: none; }
+    main article:target, main:not(:has(article:target)) article:first-of-type { display: block; }
+  </style>
 </head>
 <body class="bg-page font-sans text-ink antialiased">
   <a href="#title" class="sr-only rounded-lg bg-card focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10 focus:px-4 focus:py-2">Skip to content</a>
@@ -131,17 +136,220 @@
     </div>
   </header>
 
-  <main id="top" class="mx-auto max-w-2xl px-6 pt-10 pb-24">
-      <h1 id="title" tabindex="-1" class="font-serif text-4xl font-semibold text-balance sm:text-5xl">Documentation</h1>
-      <p class="mt-6 text-lg leading-relaxed text-muted">Here’s every setting in LandOfBooks and when you might want it. Nothing here is required reading. The app is fine as it comes, so dip in when something bugs you.</p>
-      <nav aria-label="On this page" class="mt-8 flex flex-wrap gap-2 text-sm text-muted"><a href="#start" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Finding the settings</a><a href="#general" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">General</a><a href="#library" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Library</a><a href="#display" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Display</a><a href="#pages" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">The page bar</a><a href="#text" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Typography</a><a href="#background" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Page Color</a><a href="#wallpaper" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Wallpaper</a><a href="#shelf" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Picking several books</a></nav>
-      <section id="start" aria-labelledby="start-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
-        <h2 id="start-title" class="font-serif text-3xl font-semibold">Finding the settings</h2>
+  <main class="mx-auto max-w-6xl px-6 pt-6 pb-24 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
+    <details id="menu" open class="mb-8 rounded-xl ring-1 ring-line lg:sticky lg:top-6 lg:mb-0 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto lg:ring-0">
+      <summary class="cursor-pointer px-4 py-3 font-semibold lg:hidden">All topics</summary>
+      <nav aria-label="Documentation" class="px-1 pb-3 text-sm lg:px-0">
+<p class="mt-6 px-3 text-xs font-semibold tracking-wider text-muted uppercase first:mt-0">Features</p>
+<a href="#gallery" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">The gallery</a>
+<a href="#opening" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Opening books</a>
+<a href="#groups" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Groups</a>
+<a href="#picking" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Picking several books</a>
+<a href="#covers" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Titles and covers</a>
+<a href="#hidden" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Hidden and missing books</a>
+<a href="#folder" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">A folder it watches</a>
+<a href="#turning" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Turning pages</a>
+<a href="#layouts" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Page layouts</a>
+<a href="#zoom" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Zoom</a>
+<a href="#pdf" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">PDF and DjVu tools</a>
+<a href="#contents" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Contents</a>
+<a href="#search" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Search</a>
+<a href="#bookmarks" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Bookmarks</a>
+<a href="#notes" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Notes</a>
+<a href="#links" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Footnotes and going back</a>
+<a href="#lookup" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Look Up on a Mac</a>
+<a href="#tabs" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Tabs and split view</a>
+<a href="#privacy" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Offline and private</a>
+<a href="#keys" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Keyboard shortcuts</a>
+<p class="mt-6 px-3 text-xs font-semibold tracking-wider text-muted uppercase first:mt-0">Use cases</p>
+<a href="#case-evening" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">An evening with a novel</a>
+<a href="#case-textbook" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Studying from a scanned textbook</a>
+<a href="#case-paper" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">A two-column paper on a small screen</a>
+<a href="#case-compare" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Two books at once</a>
+<a href="#case-comics" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Comics</a>
+<a href="#case-language" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Reading in a language you’re learning</a>
+<a href="#case-tidy" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Taming a messy pile of files</a>
+<a href="#case-return" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Coming back after a long break</a>
+<p class="mt-6 px-3 text-xs font-semibold tracking-wider text-muted uppercase first:mt-0">Settings</p>
+<a href="#start" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Finding the settings</a>
+<a href="#set-general" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">General</a>
+<a href="#set-library" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Library</a>
+<a href="#set-display" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Display</a>
+<a href="#set-text" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Typography</a>
+<a href="#set-background" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Page color and spacing</a>
+<a href="#set-wallpaper" class="mt-0.5 block rounded-lg px-3 py-1.5 hover:bg-card aria-[current=page]:bg-card aria-[current=page]:font-semibold">Wallpaper</a>
+      </nav>
+    </details>
+    <div class="max-w-2xl">
+      <h1 id="title" tabindex="-1" class="mb-8 text-lg text-muted">Documentation. What the app does, what it’s good for, and every setting, in plain words.</h1>
+<article id="gallery" aria-labelledby="gallery-title" class="scroll-mt-40">
+<h2 id="gallery-title" class="font-serif text-3xl font-semibold text-balance">The gallery</h2>
+<img src="assets/shots/gallery-light.avif" srcset="assets/shots/gallery-light-1200.avif 1200w, assets/shots/gallery-light.avif 2400w" sizes="(min-width: 48rem) 42rem, 100vw" width="2400" height="1560" alt="The gallery with books being read, groups and new books" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line dark:hidden">
+<img src="assets/shots/gallery-dark.avif" srcset="assets/shots/gallery-dark-1200.avif 1200w, assets/shots/gallery-dark.avif 2400w" sizes="(min-width: 48rem) 42rem, 100vw" width="2400" height="1560" alt="The gallery with books being read, groups and new books" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line light:hidden">
+<p class="mt-4 leading-relaxed">This is home: every book you’ve opened, as covers. The ones you’re in the middle of sit up top with a percentage under them, so picking up where you left off is one click. Start typing in the search field (or press ⌘F) to find a book by title or author.</p>
+<p class="mt-4 leading-relaxed">The three dots under a book hold everything you can do with it. You can also drag a cover from one part of the shelf to another to mark it as started, new or finished.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#opening" class="underline underline-offset-4 hover:text-ink">Opening books</a></p>
+</article>
+<article id="opening" aria-labelledby="opening-title" class="scroll-mt-40">
+<h2 id="opening-title" class="font-serif text-3xl font-semibold text-balance">Opening books</h2>
+<p class="mt-4 leading-relaxed">Drag files onto the window, press ⌘O, use the “Add a group or a book” tile, or just open a book from your file manager. The app remembers where the file is and doesn’t copy or change it.</p>
+<p class="mt-4 leading-relaxed">It reads PDF, DjVu, EPUB, FB2 (zipped too), MOBI, AZW3, CBZ and CBR comics, TXT, RTF and old Word DOC files. A couple of honest notes: DOC gives you the text without pictures or tables, and MOBI or AZW3 files locked with DRM won’t open. If a PDF has a password, you’ll be asked for it, and it’s never saved.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#groups" class="underline underline-offset-4 hover:text-ink">Groups</a></p>
+</article>
+<article id="groups" aria-labelledby="groups-title" class="scroll-mt-40">
+<h2 id="groups-title" class="font-serif text-3xl font-semibold text-balance">Groups</h2>
+<p class="mt-4 leading-relaxed">Groups are your shelves. Make one from the empty tile, then drag books onto it, or choose “Move to Group…” in a book’s menu. Groups can live inside other groups, so “Study” can hold “Maths” and “History”.</p>
+<p class="mt-4 leading-relaxed">By default they exist only in the app. If you want them as real folders on disk, see <a href="#set-library" class="underline underline-offset-4">Library settings</a>.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#picking" class="underline underline-offset-4 hover:text-ink">Picking several books</a></p>
+</article>
+<article id="picking" aria-labelledby="picking-title" class="scroll-mt-40">
+<h2 id="picking-title" class="font-serif text-3xl font-semibold text-balance">Picking several books</h2>
+        <p class="mt-4 leading-relaxed">This one isn’t a setting, but it saves a lot of clicking. Point at a cover and click the circle in its top left corner, or ⌘-click the cover (Ctrl-click elsewhere). Shift-click takes everything in between. Then move the lot to a group, or remove it from the library. Removing only takes the books off the shelf, the files stay on your disk.</p>
+        <img src="assets/shots/select-light.avif" srcset="assets/shots/select-light-1200.avif 1200w, assets/shots/select-light.avif 2400w" sizes="(min-width: 42rem) 39rem, 100vw" width="2400" height="1560" alt="Two books picked in the gallery, with the actions for them below" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line dark:hidden">
+        <img src="assets/shots/select-dark.avif" srcset="assets/shots/select-dark-1200.avif 1200w, assets/shots/select-dark.avif 2400w" sizes="(min-width: 42rem) 39rem, 100vw" width="2400" height="1560" alt="Two books picked in the gallery, with the actions for them below" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line light:hidden">
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#covers" class="underline underline-offset-4 hover:text-ink">Titles and covers</a></p>
+</article>
+<article id="covers" aria-labelledby="covers-title" class="scroll-mt-40">
+<h2 id="covers-title" class="font-serif text-3xl font-semibold text-balance">Titles and covers</h2>
+<p class="mt-4 leading-relaxed">Downloaded books often arrive with a title like “scan_final_2” and no cover. Open the book’s menu and choose “Title and Cover…” to type a proper name, pick a color for a plain cover, or use any image you like. The file itself stays as it was, and you can go back to the original cover whenever you want.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#hidden" class="underline underline-offset-4 hover:text-ink">Hidden and missing books</a></p>
+</article>
+<article id="hidden" aria-labelledby="hidden-title" class="scroll-mt-40">
+<h2 id="hidden-title" class="font-serif text-3xl font-semibold text-balance">Hidden and missing books</h2>
+<p class="mt-4 leading-relaxed">Removing a book from the library doesn’t delete it. It goes to the “Hidden & Missing” page, where you can bring it back or move the file to the Trash for real. The button shows up next to the search field once there’s something there.</p>
+<p class="mt-4 leading-relaxed">The same page collects books whose files have vanished, say because you moved them around. Point the app at the new place, or clear them out.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#folder" class="underline underline-offset-4 hover:text-ink">A folder it watches</a></p>
+</article>
+<article id="folder" aria-labelledby="folder-title" class="scroll-mt-40">
+<h2 id="folder-title" class="font-serif text-3xl font-semibold text-balance">A folder it watches</h2>
+<p class="mt-4 leading-relaxed">Choose a books folder in the settings and anything you drop into it shows up on the shelf by itself. The app looks through it when it starts and whenever you come back to it. My favorite setup is to point it at wherever my downloads of books end up and then forget about it.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#turning" class="underline underline-offset-4 hover:text-ink">Turning pages</a></p>
+</article>
+<article id="turning" aria-labelledby="turning-title" class="scroll-mt-40">
+<h2 id="turning-title" class="font-serif text-3xl font-semibold text-balance">Turning pages</h2>
+<img src="assets/shots/reading-light.avif" srcset="assets/shots/reading-light-1200.avif 1200w, assets/shots/reading-light.avif 2400w" sizes="(min-width: 48rem) 42rem, 100vw" width="2400" height="1560" alt="A book open on two pages" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line dark:hidden">
+<img src="assets/shots/reading-dark.avif" srcset="assets/shots/reading-dark-1200.avif 1200w, assets/shots/reading-dark.avif 2400w" sizes="(min-width: 48rem) 42rem, 100vw" width="2400" height="1560" alt="A book open on two pages" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line light:hidden">
+<p class="mt-4 leading-relaxed">Click near the left or right edge of the page, use the arrow keys or Space, or swipe with two fingers. Up and down work too. Your place is saved all the time, so you can close the app mid-sentence.</p>
+<p class="mt-4 leading-relaxed">Move the mouse to the bottom and the page bar appears. Drag the slider to fly through the book, or click the page number and type where you want to go.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#layouts" class="underline underline-offset-4 hover:text-ink">Page layouts</a></p>
+</article>
+<article id="layouts" aria-labelledby="layouts-title" class="scroll-mt-40">
+<h2 id="layouts-title" class="font-serif text-3xl font-semibold text-balance">Page layouts</h2>
+        <p class="mt-4 leading-relaxed">These aren’t in the settings panel. Move the mouse to the bottom of an open book and you’ll find them on the page bar.</p>
+        <p class="mt-4 leading-relaxed">You can show one page, two pages like an open book, or let the width of the window decide. The fourth button is continuous scroll. “First Page Alone” works only with “Two Pages” picked, and is dimmed otherwise: it leaves the cover by itself, so the rest pair up the way they would in print. If a spread in a comic looks split down the middle, try this button first.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#zoom" class="underline underline-offset-4 hover:text-ink">Zoom</a></p>
+</article>
+<article id="zoom" aria-labelledby="zoom-title" class="scroll-mt-40">
+<h2 id="zoom-title" class="font-serif text-3xl font-semibold text-balance">Zoom</h2>
+<p class="mt-4 leading-relaxed">Pinch on the trackpad, hold ⌘ (Ctrl on Windows and Linux) and use the wheel, or press plus and minus. ⌘0 goes back to normal. On the page bar you can also drag the zoom number sideways, which feels nice, or fit the page to the width of the window.</p>
+<p class="mt-4 leading-relaxed">For books with flowing text, zooming changes the text size, and the lines rearrange themselves.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#pdf" class="underline underline-offset-4 hover:text-ink">PDF and DjVu tools</a></p>
+</article>
+<article id="pdf" aria-labelledby="pdf-title" class="scroll-mt-40">
+<h2 id="pdf-title" class="font-serif text-3xl font-semibold text-balance">PDF and DjVu tools</h2>
+<p class="mt-4 leading-relaxed">Scans come with fat white borders. “Cut Off Blank Margins” trims them so the text fills the screen. And if the file has real text inside, “Read as Text” pours it into lines that fit your window, like an e-book. Pictures and tables don’t survive that trip, so flip it back when you need them.</p>
+<p class="mt-4 leading-relaxed">Both switches are under Display in the settings and are remembered for each book.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#contents" class="underline underline-offset-4 hover:text-ink">Contents</a></p>
+</article>
+<article id="contents" aria-labelledby="contents-title" class="scroll-mt-40">
+<h2 id="contents-title" class="font-serif text-3xl font-semibold text-balance">Contents</h2>
+<p class="mt-4 leading-relaxed">Move the mouse over a page and a few small buttons appear in the top left corner. One of them opens the table of contents next to the page, with the current chapter highlighted. On a Mac it’s also ⌃⌘S.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#search" class="underline underline-offset-4 hover:text-ink">Search</a></p>
+</article>
+<article id="search" aria-labelledby="search-title" class="scroll-mt-40">
+<h2 id="search-title" class="font-serif text-3xl font-semibold text-balance">Search</h2>
+<img src="assets/shots/search-light.avif" srcset="assets/shots/search-light-1200.avif 1200w, assets/shots/search-light.avif 2400w" sizes="(min-width: 48rem) 42rem, 100vw" width="2400" height="1560" alt="Search results next to an open page" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line dark:hidden">
+<img src="assets/shots/search-dark.avif" srcset="assets/shots/search-dark-1200.avif 1200w, assets/shots/search-dark.avif 2400w" sizes="(min-width: 48rem) 42rem, 100vw" width="2400" height="1560" alt="Search results next to an open page" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line light:hidden">
+<p class="mt-4 leading-relaxed">Press ⌘F (Ctrl+F) inside a book and type. Results come in as the book is read through, each with a bit of the sentence around it, and a click takes you there. Scanned pages without a text layer can’t be searched, there’s simply no text in them.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#bookmarks" class="underline underline-offset-4 hover:text-ink">Bookmarks</a></p>
+</article>
+<article id="bookmarks" aria-labelledby="bookmarks-title" class="scroll-mt-40">
+<h2 id="bookmarks-title" class="font-serif text-3xl font-semibold text-balance">Bookmarks</h2>
+<p class="mt-4 leading-relaxed">⌘D marks the page you’re on. You can also select a sentence and keep it as a bookmark with the button that appears by the selection, which is handy for quotes. All of them are listed in the side panel.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#notes" class="underline underline-offset-4 hover:text-ink">Notes</a></p>
+</article>
+<article id="notes" aria-labelledby="notes-title" class="scroll-mt-40">
+<h2 id="notes-title" class="font-serif text-3xl font-semibold text-balance">Notes</h2>
+<p class="mt-4 leading-relaxed">Press ⌘⇧N (Ctrl+Shift+N) or the note button, then click where the note belongs. In a text book you can select some words first and the note sticks to them. In a PDF, DjVu or comic you can drag a rectangle around a diagram or a panel instead of a single spot.</p>
+<p class="mt-4 leading-relaxed">⌘↩ (Ctrl+Enter) closes the note when you’re done typing. Notes stay in the app, your file isn’t touched.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#links" class="underline underline-offset-4 hover:text-ink">Footnotes and going back</a></p>
+</article>
+<article id="links" aria-labelledby="links-title" class="scroll-mt-40">
+<h2 id="links-title" class="font-serif text-3xl font-semibold text-balance">Footnotes and going back</h2>
+<p class="mt-4 leading-relaxed">Click a footnote and it opens in a little window right there, so you don’t lose your place. MOBI and AZW3 treat footnotes as ordinary links instead. After any jump, whether a link, a search result or the contents, a “back” button returns you. ⌘[ does the same.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#lookup" class="underline underline-offset-4 hover:text-ink">Look Up on a Mac</a></p>
+</article>
+<article id="lookup" aria-labelledby="lookup-title" class="scroll-mt-40">
+<h2 id="lookup-title" class="font-serif text-3xl font-semibold text-balance">Look Up on a Mac</h2>
+<p class="mt-4 leading-relaxed">Force click a word, or tap it with three fingers, and the system dictionary opens, just like in other Mac apps. It’s a Mac thing, so Windows and Linux don’t have it.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#tabs" class="underline underline-offset-4 hover:text-ink">Tabs and split view</a></p>
+</article>
+<article id="tabs" aria-labelledby="tabs-title" class="scroll-mt-40">
+<h2 id="tabs-title" class="font-serif text-3xl font-semibold text-balance">Tabs and split view</h2>
+<img src="assets/shots/split-light.avif" srcset="assets/shots/split-light-1200.avif 1200w, assets/shots/split-light.avif 2400w" sizes="(min-width: 48rem) 42rem, 100vw" width="2400" height="1560" alt="Two books side by side" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line dark:hidden">
+<img src="assets/shots/split-dark.avif" srcset="assets/shots/split-dark-1200.avif 1200w, assets/shots/split-dark.avif 2400w" sizes="(min-width: 48rem) 42rem, 100vw" width="2400" height="1560" alt="Two books side by side" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line light:hidden">
+<p class="mt-4 leading-relaxed">Every book opens in a tab, and the tabs are still there next time. Drag a tab to the right side of the title bar and you get two books side by side. The side panel belongs to whichever one you clicked last.</p>
+<p class="mt-4 leading-relaxed">“Open a Second View” in the tab’s menu shows the same book twice, for reading the text and the endnotes at once.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#privacy" class="underline underline-offset-4 hover:text-ink">Offline and private</a></p>
+</article>
+<article id="privacy" aria-labelledby="privacy-title" class="scroll-mt-40">
+<h2 id="privacy-title" class="font-serif text-3xl font-semibold text-balance">Offline and private</h2>
+<p class="mt-4 leading-relaxed">The app never goes online. No account, no syncing, no statistics. Your library, places, bookmarks and notes are in a small database on your computer, and that’s the whole story. Books are never changed, and files move only when you ask for it in the library settings or send them to the Trash.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#keys" class="underline underline-offset-4 hover:text-ink">Keyboard shortcuts</a></p>
+</article>
+<article id="keys" aria-labelledby="keys-title" class="scroll-mt-40">
+<h2 id="keys-title" class="font-serif text-3xl font-semibold text-balance">Keyboard shortcuts</h2>
+<p class="mt-4 leading-relaxed">On Windows and Linux, read ⌘ as Ctrl. ⌘O opens a book, ⌘, opens settings, ⌘W closes a tab and Ctrl+Tab switches between them. Inside a book, ⌘F searches, ⌘D bookmarks, ⌘⇧N adds a note, ⌘[ goes back, and ⌘+, ⌘− and ⌘0 handle zoom. Full screen is F11 on Windows and Linux, and the green window button on a Mac.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#case-evening" class="underline underline-offset-4 hover:text-ink">An evening with a novel</a></p>
+</article>
+<article id="case-evening" aria-labelledby="case-evening-title" class="scroll-mt-40">
+<h2 id="case-evening-title" class="font-serif text-3xl font-semibold text-balance">An evening with a novel</h2>
+<p class="mt-4 leading-relaxed">Set it up once: pick a typeface you like in <a href="#set-text" class="underline underline-offset-4">Typography</a>, give the lines some air, and choose Sepia or Black in <a href="#set-background" class="underline underline-offset-4">Page Color</a>. Turn off the <a href="#set-display" class="underline underline-offset-4">status bar</a> if page counts distract you, and go full screen. From then on it’s just you and the book, and it opens where you left it.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#case-textbook" class="underline underline-offset-4 hover:text-ink">Studying from a scanned textbook</a></p>
+</article>
+<article id="case-textbook" aria-labelledby="case-textbook-title" class="scroll-mt-40">
+<h2 id="case-textbook-title" class="font-serif text-3xl font-semibold text-balance">Studying from a scanned textbook</h2>
+<p class="mt-4 leading-relaxed">Start with “Cut Off Blank Margins” so the text gets bigger. Open the <a href="#contents" class="underline underline-offset-4">contents</a> to hop between chapters. When something matters, drag a <a href="#notes" class="underline underline-offset-4">note</a> rectangle around the formula or diagram. Later the notes list takes you straight back to each one.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#case-paper" class="underline underline-offset-4 hover:text-ink">A two-column paper on a small screen</a></p>
+</article>
+<article id="case-paper" aria-labelledby="case-paper-title" class="scroll-mt-40">
+<h2 id="case-paper-title" class="font-serif text-3xl font-semibold text-balance">A two-column paper on a small screen</h2>
+<p class="mt-4 leading-relaxed">Zooming back and forth across columns gets old fast. Try “Read as Text” from the <a href="#pdf" class="underline underline-offset-4">PDF tools</a>: the paper becomes one comfortable column. When you need to see a figure, switch back to the original pages, or open a second view and keep one of each.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#case-compare" class="underline underline-offset-4 hover:text-ink">Two books at once</a></p>
+</article>
+<article id="case-compare" aria-labelledby="case-compare-title" class="scroll-mt-40">
+<h2 id="case-compare-title" class="font-serif text-3xl font-semibold text-balance">Two books at once</h2>
+<p class="mt-4 leading-relaxed">Say you’re reading a translation next to the original. Open both and drag one tab to the right, as described in <a href="#tabs" class="underline underline-offset-4">Tabs and split view</a>. Each side turns its pages on its own, and you can search or bookmark in either.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#case-comics" class="underline underline-offset-4 hover:text-ink">Comics</a></p>
+</article>
+<article id="case-comics" aria-labelledby="case-comics-title" class="scroll-mt-40">
+<h2 id="case-comics-title" class="font-serif text-3xl font-semibold text-balance">Comics</h2>
+<p class="mt-4 leading-relaxed">Open a CBZ or CBR and pick “Two Pages”. If the spreads look split down the middle, press “First Page Alone”, and set <a href="#set-background" class="underline underline-offset-4">Space Between Pages</a> to None so double-page art joins up. Pinch to get a closer look at a panel.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#case-language" class="underline underline-offset-4 hover:text-ink">Reading in a language you’re learning</a></p>
+</article>
+<article id="case-language" aria-labelledby="case-language-title" class="scroll-mt-40">
+<h2 id="case-language-title" class="font-serif text-3xl font-semibold text-balance">Reading in a language you’re learning</h2>
+<p class="mt-4 leading-relaxed">Select a sentence that puzzles you and keep it as a <a href="#bookmarks" class="underline underline-offset-4">bookmark</a>. Write your guess in a <a href="#notes" class="underline underline-offset-4">note</a>. On a Mac, a force click on a word brings up the <a href="#lookup" class="underline underline-offset-4">dictionary</a>. After a few chapters the side panel turns into your own little phrasebook.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#case-tidy" class="underline underline-offset-4 hover:text-ink">Taming a messy pile of files</a></p>
+</article>
+<article id="case-tidy" aria-labelledby="case-tidy-title" class="scroll-mt-40">
+<h2 id="case-tidy-title" class="font-serif text-3xl font-semibold text-balance">Taming a messy pile of files</h2>
+<p class="mt-4 leading-relaxed">Choose a <a href="#folder" class="underline underline-offset-4">books folder</a>, then “Move All Books into This Folder”. Make a few <a href="#groups" class="underline underline-offset-4">groups</a>, <a href="#picking" class="underline underline-offset-4">pick books in bunches</a> and drop them in. Switch on “Keep Groups as Subfolders” and the same order appears on disk, so it’s useful even without the app.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#case-return" class="underline underline-offset-4 hover:text-ink">Coming back after a long break</a></p>
+</article>
+<article id="case-return" aria-labelledby="case-return-title" class="scroll-mt-40">
+<h2 id="case-return-title" class="font-serif text-3xl font-semibold text-balance">Coming back after a long break</h2>
+<p class="mt-4 leading-relaxed">Books in progress wait at the top of the <a href="#gallery" class="underline underline-offset-4">gallery</a>. Open one and you’re on the same page. If you’ve forgotten who everyone is, <a href="#search" class="underline underline-offset-4">search</a> for a name and read the first time they show up. The “back” button brings you home again.</p>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#start" class="underline underline-offset-4 hover:text-ink">Finding the settings</a></p>
+</article>
+<article id="start" aria-labelledby="start-title" class="scroll-mt-40">
+<h2 id="start-title" class="font-serif text-3xl font-semibold text-balance">Finding the settings</h2>
         <p class="mt-4 leading-relaxed">Everything lives in one panel, sorted into four groups: General, Library, Display and Wallpaper. Open it with the button in the title bar, or press ⌘, on a Mac and Ctrl+, on Windows and Linux. There’s no “Save” button: what you change happens right away, so the easiest way to learn an option is to flip it and look.</p>
         <p class="mt-4 leading-relaxed">Most settings apply to all your books. A few, like the text size or cropped margins, are remembered for the one book you have open, because a scanned textbook and a paperback novel rarely want the same thing.</p>
-      </section>
-      <section id="general" aria-labelledby="general-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
-        <h2 id="general-title" class="font-serif text-3xl font-semibold">General</h2>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#set-general" class="underline underline-offset-4 hover:text-ink">General</a></p>
+</article>
+<article id="set-general" aria-labelledby="set-general-title" class="scroll-mt-40">
+<h2 id="set-general-title" class="font-serif text-3xl font-semibold text-balance">General</h2>
         <p class="mt-4 leading-relaxed">Mostly about the gallery, the screen with all your covers, plus a few habits of the app itself.</p>
         <img src="assets/shots/panel-general-light.avif" width="1276" height="1078" alt="The General group of the settings panel" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line dark:hidden">
         <img src="assets/shots/panel-general-dark.avif" width="1276" height="1078" alt="The General group of the settings panel" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line light:hidden">
@@ -156,14 +364,15 @@
         <h3 class="mt-10 font-serif text-xl font-semibold">File Type on Covers</h3>
         <p class="mt-4 leading-relaxed">A small label on each cover saying EPUB, PDF, DJVU and so on. It helps when you have the same book twice in different formats. If you find it noisy, switch it off.</p>
         <h3 class="mt-10 font-serif text-xl font-semibold">Appearance</h3>
-        <p class="mt-4 leading-relaxed">“Light”, “Dark”, or “System”, which follows your computer. If your machine goes dark in the evening, the app goes with it. This is about the app itself; the color behind a page has its own setting, <a href="#background" class="underline underline-offset-4">Page Color</a>.</p>
+        <p class="mt-4 leading-relaxed">“Light”, “Dark”, or “System”, which follows your computer. If your machine goes dark in the evening, the app goes with it. This is about the app itself; the color behind a page has its own setting, <a href="#set-background" class="underline underline-offset-4">Page Color</a>.</p>
         <h3 class="mt-10 font-serif text-xl font-semibold">After Closing a Tab</h3>
         <p class="mt-4 leading-relaxed">“Next Tab” takes you to the book beside the one you closed, which feels like a browser. Choose “Gallery” if closing a book means you’re done with it and want to pick something else.</p>
         <h3 class="mt-10 font-serif text-xl font-semibold">Drag Pages with Mouse</h3>
         <p class="mt-4 leading-relaxed">Lets you grab a page and pull it around, which is nice when you’ve zoomed into a map or you’re scrolling with a mouse that has no wheel to speak of. It works on zoomed pages and in continuous scroll. A drag that starts on text still selects the text, as you’d expect.</p>
-      </section>
-      <section id="library" aria-labelledby="library-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
-        <h2 id="library-title" class="font-serif text-3xl font-semibold">Library</h2>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#set-library" class="underline underline-offset-4 hover:text-ink">Library</a></p>
+</article>
+<article id="set-library" aria-labelledby="set-library-title" class="scroll-mt-40">
+<h2 id="set-library-title" class="font-serif text-3xl font-semibold text-balance">Library</h2>
         <p class="mt-4 leading-relaxed">This is about your books as files. You can just open them one by one and never touch any of it. The app remembers where they are and leaves them alone.</p>
         <img src="assets/shots/panel-library-light.avif" width="1276" height="1078" alt="The Library group of the settings panel" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line dark:hidden">
         <img src="assets/shots/panel-library-dark.avif" width="1276" height="1078" alt="The Library group of the settings panel" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line light:hidden">
@@ -177,9 +386,10 @@
         <p class="mt-4 leading-relaxed">The way back: every file comes out of the subfolders into the books folder itself, and empty folders are removed. Your groups stay in the app, they just stop being tied to folders.</p>
         <h3 class="mt-10 font-serif text-xl font-semibold">Remove All Groups</h3>
         <p class="mt-4 leading-relaxed">Removes all groups and puts every book back at the top level. Files stay wherever they are on disk. You’ll only see the button once you have a group.</p>
-      </section>
-      <section id="display" aria-labelledby="display-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
-        <h2 id="display-title" class="font-serif text-3xl font-semibold">Display</h2>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#set-display" class="underline underline-offset-4 hover:text-ink">Display</a></p>
+</article>
+<article id="set-display" aria-labelledby="set-display-title" class="scroll-mt-40">
+<h2 id="set-display-title" class="font-serif text-3xl font-semibold text-balance">Display</h2>
         <p class="mt-4 leading-relaxed">How books look on screen. When a book is open, the panel starts here.</p>
         <img src="assets/shots/panel-display-light.avif" width="1276" height="1078" alt="The Display group of the settings panel" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line dark:hidden">
         <img src="assets/shots/panel-display-dark.avif" width="1276" height="1078" alt="The Display group of the settings panel" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line light:hidden">
@@ -194,14 +404,10 @@
         <p class="mt-4 leading-relaxed">For PDF and DjVu. Scans often have wide white borders that waste half the screen; this trims them so the text gets bigger without you zooming.</p>
         <h3 class="mt-10 font-serif text-xl font-semibold">Read as Text</h3>
         <p class="mt-4 leading-relaxed">Also for PDF and DjVu, and only when the file has real text inside. It pours the words out of their fixed pages so they wrap to your window like an e-book, and then the text settings below apply. Great for a two-column paper on a small screen. Pictures and tables don’t make the trip, and you can switch back any time.</p>
-      </section>
-      <section id="pages" aria-labelledby="pages-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
-        <h2 id="pages-title" class="font-serif text-3xl font-semibold">The page bar</h2>
-        <p class="mt-4 leading-relaxed">These aren’t in the settings panel. Move the mouse to the bottom of an open book and you’ll find them on the page bar.</p>
-        <p class="mt-4 leading-relaxed">You can show one page, two pages like an open book, or let the width of the window decide. The fourth button is continuous scroll. “First Page Alone” works only with “Two Pages” picked, and is dimmed otherwise: it leaves the cover by itself, so the rest pair up the way they would in print. If a spread in a comic looks split down the middle, try this button first.</p>
-      </section>
-      <section id="text" aria-labelledby="text-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
-        <h2 id="text-title" class="font-serif text-3xl font-semibold">Typography</h2>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#set-text" class="underline underline-offset-4 hover:text-ink">Typography</a></p>
+</article>
+<article id="set-text" aria-labelledby="set-text-title" class="scroll-mt-40">
+<h2 id="set-text-title" class="font-serif text-3xl font-semibold text-balance">Typography</h2>
         <p class="mt-4 leading-relaxed">Further down in Display. These apply to every book with flowing text at once, so you set them up once and forget about them.</p>
         <h3 class="mt-10 font-serif text-xl font-semibold">Typeface</h3>
         <p class="mt-4 leading-relaxed">“Original” keeps the fonts the book came with, or uses Literata if it has none. Literata, New York and SF Pro are ready to pick, and so is OpenDyslexic, whose letters are heavier at the bottom to make them harder to mix up. “Font from This Computer” opens the list of everything installed on your computer.</p>
@@ -215,28 +421,25 @@
         <p class="mt-4 leading-relaxed">Breaks long words at the end of a line. It’s worth keeping on together with justified text, otherwise some lines get very gappy.</p>
         <h3 class="mt-10 font-serif text-xl font-semibold">Keep the Book’s Own Styles</h3>
         <p class="mt-4 leading-relaxed">Publishers add their own indents, fonts and spacing. Usually that’s good. When a book looks strange, say everything is centered or the text is tiny, turn this off and you get a plain, calm page.</p>
-      </section>
-      <section id="background" aria-labelledby="background-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
-        <h2 id="background-title" class="font-serif text-3xl font-semibold">Page Color</h2>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#set-background" class="underline underline-offset-4 hover:text-ink">Page color and spacing</a></p>
+</article>
+<article id="set-background" aria-labelledby="set-background-title" class="scroll-mt-40">
+<h2 id="set-background-title" class="font-serif text-3xl font-semibold text-balance">Page color and spacing</h2>
         <p class="mt-4 leading-relaxed">The little round samples set the color of the page: Automatic, White, Paper, Sepia, Gray and Black. “Automatic” is light by day and dark when the app is dark. Sepia is easy on the eyes in a warm room, and Black is lovely at night on an OLED screen.</p>
         <p class="mt-4 leading-relaxed">Flowing text and fixed pages each remember their own choice. PDF and DjVu start out white, because pictures change along with the background, and you may not want your photos tinted until you ask for it.</p>
         <h3 class="mt-10 font-serif text-xl font-semibold">Space Between Pages</h3>
         <p class="mt-4 leading-relaxed">For PDF, DjVu and comics: how much space there is between pages. Pick “None” if you want two pages to meet like a real spread, or “Large” if you like to see where one ends.</p>
-      </section>
-      <section id="wallpaper" aria-labelledby="wallpaper-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
-        <h2 id="wallpaper-title" class="font-serif text-3xl font-semibold">Wallpaper</h2>
+<p class="mt-12 border-t border-line pt-6 text-sm text-muted">Next: <a href="#set-wallpaper" class="underline underline-offset-4 hover:text-ink">Wallpaper</a></p>
+</article>
+<article id="set-wallpaper" aria-labelledby="set-wallpaper-title" class="scroll-mt-40">
+<h2 id="set-wallpaper-title" class="font-serif text-3xl font-semibold text-balance">Wallpaper</h2>
         <p class="mt-4 leading-relaxed">The last group in the list.</p>
         <img src="assets/shots/panel-wallpaper-light.avif" width="1276" height="1078" alt="The Wallpaper group of the settings panel" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line dark:hidden">
         <img src="assets/shots/panel-wallpaper-dark.avif" width="1276" height="1078" alt="The Wallpaper group of the settings panel" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line light:hidden">
         <p class="mt-4 leading-relaxed">Pure decoration, and I won’t pretend otherwise. You can put a quiet pattern behind your covers: dots, a grid, lines, crosses, waves or hexagons, in three sizes. Or choose a picture of your own. The app keeps a copy of it, so it’s fine if you later delete the original.</p>
         <p class="mt-4 leading-relaxed">“Show Wallpaper In” decides whether the wallpaper stays in the gallery or follows you everywhere. A photo can also be repeated as tiles: switch on “Repeat Picture” and drag “Picture Size” until it looks right.</p>
-      </section>
-      <section id="shelf" aria-labelledby="shelf-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
-        <h2 id="shelf-title" class="font-serif text-3xl font-semibold">Picking several books</h2>
-        <p class="mt-4 leading-relaxed">This one isn’t a setting, but it saves a lot of clicking. Point at a cover and click the circle in its top left corner, or ⌘-click the cover (Ctrl-click elsewhere). Shift-click takes everything in between. Then move the lot to a group, or remove it from the library. Removing only takes the books off the shelf, the files stay on your disk.</p>
-        <img src="assets/shots/select-light.avif" srcset="assets/shots/select-light-1200.avif 1200w, assets/shots/select-light.avif 2400w" sizes="(min-width: 42rem) 39rem, 100vw" width="2400" height="1560" alt="Two books picked in the gallery, with the actions for them below" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line dark:hidden">
-        <img src="assets/shots/select-dark.avif" srcset="assets/shots/select-dark-1200.avif 1200w, assets/shots/select-dark.avif 2400w" sizes="(min-width: 42rem) 39rem, 100vw" width="2400" height="1560" alt="Two books picked in the gallery, with the actions for them below" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line light:hidden">
-      </section>
+</article>
+    </div>
   </main>
 
   <footer class="border-t border-line">
@@ -245,5 +448,25 @@
       <p class="flex shrink-0 gap-6"><a href="docs.html" class="underline underline-offset-4 hover:text-ink">Documentation</a><a href="https://github.com/birdy90/landOfBooks" class="underline underline-offset-4 hover:text-ink">GitHub</a><a href="https://www.bederdinov.me/" class="underline underline-offset-4 hover:text-ink">bederdinov.me</a></p>
     </div>
   </footer>
+  <script>
+    {
+      const menu = document.getElementById('menu'), wide = matchMedia('(min-width: 64rem)');
+      const links = [...menu.querySelectorAll('a')];
+      const mark = () => {
+        const now = links.find(a => a.hash === location.hash) ?? links[0];
+        for (const a of links) a === now ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+        // The jump was measured with the menu open, so start over from the top.
+        if (!wide.matches && menu.open) {
+          menu.open = false;
+          scrollTo({ top: 0, behavior: 'instant' });
+        }
+      };
+      const fit = () => { menu.open = wide.matches; };
+      addEventListener('hashchange', mark);
+      wide.addEventListener('change', fit);
+      fit();
+      mark();
+    }
+  </script>
 </body>
 </html>
