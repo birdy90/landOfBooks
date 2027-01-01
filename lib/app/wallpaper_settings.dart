@@ -24,7 +24,7 @@ class WallpaperSettings extends StatelessWidget {
     return Column(
       children: [
         row(
-          'Wallpaper',
+          'Pattern',
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
@@ -56,7 +56,7 @@ class WallpaperSettings extends StatelessWidget {
         ),
         if (w.isOn) ...[
           row(
-            'Show In',
+            'Show Wallpaper In',
             Segments(
               values: const [false, true],
               value: w.isEverywhere,
@@ -76,18 +76,18 @@ class WallpaperSettings extends StatelessWidget {
             ),
           if (w.isPicture) ...[
             row(
-              'Tile',
+              'Repeat Picture',
               Switch(
                 isOn: w.isTiled,
-                label: 'Tile the picture',
+                label: 'Repeat Picture',
                 onTap: () => app.setWallpaper((w) => w.isTiled = !w.isTiled),
               ),
             ),
             if (w.isTiled)
               row(
-                'Tile Size',
+                'Picture Size',
                 PageSlider(
-                  label: 'Tile size',
+                  label: 'Picture size',
                   width: 240,
                   count: _steps,
                   page: ((w.scale - Wallpaper.minScale) / range * (_steps - 1)).round(),

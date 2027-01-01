@@ -28,10 +28,10 @@ mixin _GalleryView
     super.run(name);
   }
 
-  /// A click on a book picks it and does not open it.
-  bool isPicking = false;
-
   final _picked = <int>{};
+
+  /// A click on a book picks it and does not open it, as long as any book is picked.
+  bool get isPicking => _picked.isNotEmpty;
 
   /// In the order they were picked in is where the next range starts.
   List<Entry> get picked => [
@@ -41,25 +41,17 @@ mixin _GalleryView
 
   bool isPicked(Entry entry) => _picked.contains(entry.id);
 
-  void startPicking() {
-    isPicking = true;
-    notifyListeners();
-  }
-
   void stopPicking() {
-    isPicking = false;
     _picked.clear();
     notifyListeners();
   }
 
   void togglePick(Entry entry) {
-    isPicking = true;
     if (!_picked.remove(entry.id)) _picked.add(entry.id);
     notifyListeners();
   }
 
   void pick(Iterable<Entry> books) {
-    isPicking = true;
     _picked.addAll([for (final e in books) e.id]);
     notifyListeners();
   }
@@ -86,20 +78,29 @@ mixin _GalleryView
     if (books.length > 1) say('${books.length} books were removed. They are in Hidden & Missing.');
   }
 
+  /// A book that is gone is not picked.
+  @override
+  Future<void> remove(Entry entry) {
+    _picked.remove(entry.id);
+    return super.remove(entry);
+  }
+
+  @override
+  Future<void> forget(List<Entry> books) {
+    _picked.removeAll([for (final e in books) e.id]);
+    return super.forget(books);
+  }
+
   /// What was picked is out of sight elsewhere, and must not be acted on there.
   @override
   void openShelf(String group) {
-    isPicking = false;
     _picked.clear();
     super.openShelf(group);
   }
 
   @override
   void setQuery(String to) {
-    if (to != query) {
-      isPicking = false;
-      _picked.clear();
-    }
+    if (to != query) _picked.clear();
     super.setQuery(to);
   }
 

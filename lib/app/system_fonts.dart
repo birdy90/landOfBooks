@@ -34,7 +34,7 @@ class _SystemFontsState extends State<SystemFonts> {
       mainAxisSize: MainAxisSize.min,
       children: [
         widget.row(
-          'Other Font',
+          'Font from This Computer',
           TextButton(
             isSystem ? value.label : 'Choose…',
             onTap: () => setState(

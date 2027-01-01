@@ -25,21 +25,23 @@ void clickBook(AppModel app, Entry entry, List<Entry> order) {
   }
 }
 
-/// Marks a cover as picked or not, while books are being picked.
+/// The circle in the corner of a cover that picks its book. It shows under the pointer,
+/// and on every book once one is picked. [order] is the books as they lie on screen.
 class PickMark extends StatelessWidget {
-  const PickMark(this.app, this.entry, {super.key, required this.child});
+  const PickMark(this.app, this.entry, {super.key, required this.order, required this.child});
   final AppModel app;
   final Entry entry;
+  final List<Entry> order;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    if (!app.isPicking) return child;
     final p = Palette.of(context);
     final isOn = app.isPicked(entry);
-    return Semantics(
-      selected: isOn,
-      child: Stack(
+    // The cover is scaled with the gallery; the circle keeps its size.
+    final back = 1 / app.galleryScale;
+    return Hover(
+      builder: (context, over) => Stack(
         children: [
           child,
           if (isOn)
@@ -48,25 +50,49 @@ class PickMark extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: p.accent.withValues(alpha: .18),
-                    border: Border.all(color: p.accent, width: 3),
+                    border: Border.all(color: p.accent, width: 3 * back),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
               ),
             ),
           Positioned(
-            top: 8,
-            right: 8,
-            child: Container(
-              width: 20,
-              height: 20,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isOn ? p.accent : p.page.withValues(alpha: .8),
-                border: Border.all(color: isOn ? p.accent : p.faint, width: 1.5),
+            top: 0,
+            left: 0,
+            child: Transform.scale(
+              scale: back,
+              alignment: Alignment.topLeft,
+              // Kept in the tree, so that VoiceOver finds it.
+              child: Opacity(
+                opacity: over || app.isPicking ? 1 : 0,
+                alwaysIncludeSemantics: true,
+                child: Semantics(
+                  button: true,
+                  checked: isOn,
+                  label: 'Select ${entry.title}',
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => HardwareKeyboard.instance.isShiftPressed
+                        ? app.pickRange(entry, order)
+                        : app.togglePick(entry),
+                    child: Padding(
+                      // A larger target than the circle.
+                      padding: const EdgeInsets.all(7),
+                      child: Container(
+                        width: 22,
+                        height: 22,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: isOn ? p.accent : const Color(0x66000000),
+                          border: Border.all(color: const Color(0xFFFFFFFF), width: 1.5),
+                        ),
+                        child: isOn ? const CustomPaint(size: Size(10, 8), painter: _Tick()) : null,
+                      ),
+                    ),
+                  ),
+                ),
               ),
-              child: isOn ? const CustomPaint(size: Size(10, 8), painter: _Tick()) : null,
             ),
           ),
         ],

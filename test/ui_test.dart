@@ -270,7 +270,7 @@ void main() {
 
     await tester.click(tester.button('Settings'));
     await tester.click(
-      find.byWidgetPredicate((w) => w is Switch && w.label == 'All Started on Home'),
+      find.byWidgetPredicate((w) => w is Switch && w.label == 'Include Books from Groups'),
     );
     expect(app.startedFromAll, isTrue);
     expect(tester.widget<BookTile>(find.byType(BookTile)).entry, app.named('alpha.cbz'));
@@ -280,7 +280,7 @@ void main() {
     app.setGrouping(started: false);
     await tester.settle();
     expect(find.byType(BookTile), findsNothing);
-    expect(find.text('All Started on Home'), findsNothing);
+    expect(find.text('Include Books from Groups'), findsNothing);
     await end(tester);
   });
 
@@ -401,8 +401,8 @@ void main() {
     await tester.click(tester.button('Settings'));
     await tester.click(find.text('Library').last);
     expect(find.text('Books Folder'), findsOneWidget);
-    expect(find.text('Gather All Books Here'), findsNothing);
-    expect(find.text('Reset Groups'), findsNothing);
+    expect(find.text('Move All Books into This Folder'), findsNothing);
+    expect(find.text('Remove All Groups'), findsNothing);
     await end(tester);
   });
 
@@ -411,27 +411,27 @@ void main() {
     await tester.click(tester.button('Settings'));
     await tester.click(find.text('Library').last);
 
-    await tester.click(find.text('Gather All Books Here'));
+    await tester.click(find.text('Move All Books into This Folder'));
     await tester.click(find.text('Cancel'));
     expect(box.has('away/alpha.cbz'), isTrue);
-    await tester.click(find.text('Gather All Books Here'));
+    await tester.click(find.text('Move All Books into This Folder'));
     await tester.click(find.text('Move Files'));
     expect(box.has('books/alpha.cbz'), isTrue);
 
-    await tester.click(find.byWidgetPredicate((w) => w is Switch && w.label == 'Match Groups to Subfolders'));
+    await tester.click(find.byWidgetPredicate((w) => w is Switch && w.label == 'Keep Groups as Subfolders'));
     expect(app.isMirroring, isTrue);
     await tester.runAsync(() => app.moveToGroup([app.named('alpha.cbz')], 'Sub'));
     await tester.settle();
     expect(box.has('books/Sub/alpha.cbz'), isTrue);
 
-    await tester.click(find.text('Flatten Folder Structure'));
-    await tester.click(find.text('Flatten'));
+    await tester.click(find.text('Move All Books Out of Subfolders'));
+    await tester.click(find.text('Move Files'));
     expect(box.has('books/alpha.cbz'), isTrue);
     expect(app.isMirroring, isFalse);
     expect(app.allGroups, ['Sub']);
 
-    await tester.click(find.text('Reset Groups'));
-    await tester.click(find.text('Reset Groups').last);
+    await tester.click(find.text('Remove All Groups'));
+    await tester.click(find.text('Remove Groups'));
     expect(app.allGroups, isEmpty);
     await end(tester);
   });
@@ -440,20 +440,20 @@ void main() {
     await start(tester, books: ['away/alpha.cbz']);
     expect(find.bySemanticsLabel('Settings'), findsOneWidget);
     await tester.click(tester.button('Settings'));
-    expect(find.text('Sort By'), findsOneWidget);
+    expect(find.text('Sort Books By'), findsOneWidget);
     await tester.click(find.text('Display'));
-    expect(find.text('All books of flowing text'), findsOneWidget);
-    expect(find.text('All PDF, DjVu and fixed-page books'), findsOneWidget);
-    await tester.ensureVisible(find.text('Bigger'));
-    await tester.click(find.text('Bigger'));
+    expect(find.text('All text books: EPUB, FB2, MOBI and others'), findsOneWidget);
+    expect(find.text('All page books: PDF, DjVu and comics'), findsOneWidget);
+    await tester.ensureVisible(find.text('Large'));
+    await tester.click(find.text('Large'));
     expect(app.pageGap, 2);
     app.run('settings');
     await tester.settle();
     await tester.click(find.byType(BookTile));
     expect(find.bySemanticsLabel('Settings'), findsOneWidget);
     await tester.click(tester.button('Settings'));
-    expect(find.text('This book'), findsOneWidget);
-    expect(find.text('Sort By'), findsNothing);
+    expect(find.text('This book only'), findsOneWidget);
+    expect(find.text('Sort Books By'), findsNothing);
     await end(tester);
   });
 
@@ -591,14 +591,14 @@ void main() {
     }
     app.run('settings');
     await tester.settle();
-    expect(find.text('Page Gap'), findsOneWidget);
-    await tester.click(find.text('Bigger'));
+    expect(find.text('Space Between Pages'), findsOneWidget);
+    await tester.click(find.text('Large'));
     expect(app.pageGap, 2);
 
     // The rest is a tab away.
-    expect(find.text('Sort By'), findsNothing);
+    expect(find.text('Sort Books By'), findsNothing);
     await tester.click(find.text('General'));
-    for (final title in ['Sort By', 'File Type on Covers', 'Appearance', 'Drag Pages with Mouse']) {
+    for (final title in ['Sort Books By', 'File Type on Covers', 'Appearance', 'Drag Pages with Mouse']) {
       expect(find.text(title), findsOneWidget, reason: title);
     }
     await tester.click(find.text('Library'));

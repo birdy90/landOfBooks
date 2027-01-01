@@ -231,37 +231,39 @@ class _General extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       _Row(
-        'Sort By',
+        'Sort Books By',
         Segments(
           values: const [false, true],
           value: app.sortByTitle,
-          label: (byTitle) => byTitle ? 'Title' : 'Recent',
+          label: (byTitle) => byTitle ? 'Title' : 'Last Opened',
           onPick: app.setSortByTitle,
         ),
       ),
       _Row(
-        'Started First',
+        'Books in Progress First',
         Switch(
           isOn: app.startedFirst,
-          label: 'Started First',
+          label: 'Books in Progress First',
           onTap: () => app.setGrouping(started: !app.startedFirst),
         ),
       ),
       // Only the started books have a part of their own to be gathered in.
       if (app.startedFirst)
         _Row(
-          'All Started on Home',
+          'Include Books from Groups',
           Switch(
             isOn: app.startedFromAll,
-            label: 'All Started on Home',
+            label: 'Include Books from Groups',
             onTap: () => app.setStartedFromAll(!app.startedFromAll),
           ),
         ),
+      if (app.startedFirst)
+        const _Caption('The home screen also lists the books in progress from all groups.'),
       _Row(
-        'Finished Last',
+        'Finished Books Last',
         Switch(
           isOn: app.finishedLast,
-          label: 'Finished Last',
+          label: 'Finished Books Last',
           onTap: () => app.setGrouping(finished: !app.finishedLast),
         ),
       ),
@@ -353,17 +355,17 @@ class _Library extends StatelessWidget {
             ],
           ),
         ),
-      _Caption('New books in it are added by themselves.'),
+      _Caption('Books you put into this folder are added by themselves.'),
       if (app.booksFolder != null) ...[
-        _Action('Gather All Books Here', () => askGather(app)),
+        _Action('Move All Books into This Folder', () => askGather(app)),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 5),
           child: Row(
             children: [
-              const Expanded(child: Text('Match Groups to Subfolders')),
+              const Expanded(child: Text('Keep Groups as Subfolders')),
               Switch(
                 isOn: app.isMirroring,
-                label: 'Match Groups to Subfolders',
+                label: 'Keep Groups as Subfolders',
                 onTap: () => askMirroring(app),
               ),
             ],
@@ -372,11 +374,11 @@ class _Library extends StatelessWidget {
         _Caption(
           app.isMirroring
               ? 'Grouping a book in this folder moves its file into a subfolder.'
-              : 'Groups are kept in the library only.',
+              : 'Groups exist only in the app, and files stay where they are.',
         ),
-        _Action('Flatten Folder Structure', () => askFlatten(app)),
+        _Action('Move All Books Out of Subfolders', () => askFlatten(app)),
       ],
-      if (app.groups.isNotEmpty) _Action('Reset Groups', () => askResetGroups(app)),
+      if (app.groups.isNotEmpty) _Action('Remove All Groups', () => askResetGroups(app)),
       if (app.isMovingFiles) _Caption('Moving files…'),
     ],
   );
@@ -391,26 +393,26 @@ class _Display extends StatelessWidget {
   Widget build(BuildContext context) {
     final reader = app.active?.reader;
     final text = [
-      const _Caption('All books of flowing text'),
+      const _Caption('All text books: EPUB, FB2, MOBI and others'),
       _TextSettings(app),
-      _Row('Background', _Papers(app.textPaper, (to) => app.setPaper(isFlow: true, to: to))),
+      _Row('Page Color', _Papers(app.textPaper, (to) => app.setPaper(isFlow: true, to: to))),
     ];
     final pages = [
-      const _Caption('All PDF, DjVu and fixed-page books'),
+      const _Caption('All page books: PDF, DjVu and comics'),
       _Row(
-        'Page Gap',
+        'Space Between Pages',
         ListenableBuilder(
           listenable: Listenable.merge([reader]),
           builder: (context, _) => Segments(
             values: const [0, 1, 2],
             // Until one is picked, it differs with the way the pages are shown.
             value: reader is PagedReader ? reader.gapLevel : app.pageGap ?? -1,
-            label: (g) => const ['None', 'Smaller', 'Bigger'][g],
+            label: (g) => const ['None', 'Small', 'Large'][g],
             onPick: app.setPageGap,
           ),
         ),
       ),
-      _Row('Background', _Papers(app.pagePaper, (to) => app.setPaper(isFlow: false, to: to))),
+      _Row('Page Color', _Papers(app.pagePaper, (to) => app.setPaper(isFlow: false, to: to))),
     ];
     final isPages = reader != null && !reader.isFlow;
     return Column(
@@ -447,7 +449,7 @@ class _ThisBook extends StatelessWidget {
     final reader = this.reader;
     return Column(
       children: [
-        _Caption('This book'),
+        _Caption('This book only'),
         ListenableBuilder(
           listenable: reader,
           builder: (context, _) => Column(
@@ -456,19 +458,23 @@ class _ThisBook extends StatelessWidget {
                 // Stays while it is on, so that it can always be turned off.
                 if (app.active!.entry.reflow || (reader is PagedReader && reader.canReflow))
                   _Row(
-                    'Reflow Text',
+                    'Read as Text',
                     Switch(
                       isOn: app.active!.entry.reflow,
-                      label: 'Reflow Text',
+                      label: 'Read as Text',
                       onTap: () => app.setReadingMode(reflow: !app.active!.entry.reflow),
                     ),
                   ),
+                if (app.active!.entry.reflow || (reader is PagedReader && reader.canReflow))
+                  const _Caption(
+                    'The text alone, fitted to the window like an e-book. Pictures and tables are lost.',
+                  ),
                 if (!app.active!.entry.reflow)
                   _Row(
-                    'Crop Margins',
+                    'Cut Off Blank Margins',
                     Switch(
                       isOn: app.active!.entry.crop,
-                      label: 'Crop Margins',
+                      label: 'Cut Off Blank Margins',
                       onTap: () => app.setReadingMode(crop: !app.active!.entry.crop),
                     ),
                   ),
@@ -476,11 +482,11 @@ class _ThisBook extends StatelessWidget {
               if (reader.isFlow)
                 _Row('Text Size', _Stepper(reader.zoomLabel, 'text size', reader.zoomStep)),
               _Row(
-                'View',
+                'Reading Mode',
                 Segments(
                   values: const [false, true],
                   value: reader.look.scroll,
-                  label: (s) => s ? 'Continuous Scroll' : 'Pages',
+                  label: (s) => s ? 'Continuous Scroll' : 'Page by Page',
                   onPick: (s) => reader.setPages(scroll: s),
                 ),
               ),
@@ -537,7 +543,7 @@ class _TextSettings extends StatelessWidget {
           ),
         ),
         _Row(
-          'Margins',
+          'Text Margins',
           Segments(
             values: const [0, 1, 2],
             value: options.margins,
@@ -554,16 +560,17 @@ class _TextSettings extends StatelessWidget {
           ),
         ),
         _Row(
-          'Use Book Styles',
+          'Keep the Book’s Own Styles',
           Switch(
             isOn: options.bookStyles,
-            label: 'Use Book Styles',
+            label: 'Keep the Book’s Own Styles',
             onTap: () => app.run('bookStyles'),
           ),
         ),
+        const _Caption('The indents, alignment and emphasis the publisher chose.'),
         _Row(
-          'Hyphenation',
-          Switch(isOn: options.hyphens, label: 'Hyphenation', onTap: () => app.run('hyphens')),
+          'Hyphenate Words',
+          Switch(isOn: options.hyphens, label: 'Hyphenate Words', onTap: () => app.run('hyphens')),
         ),
       ],
     );

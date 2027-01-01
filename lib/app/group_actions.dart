@@ -132,12 +132,12 @@ void askMirroring(AppModel app) {
 void askFlatten(AppModel app) {
   if (app.booksFolder == null || app.isMovingFiles) return;
   app.ask((
-    title: 'Flatten the folder structure?',
+    title: 'Move all books out of subfolders?',
     text:
         'Book files will be moved out of all subfolders to the top of the books folder, and '
         'folders left empty are removed. Groups in the library stay, but are no longer '
         'matched with folders.',
-    action: 'Flatten',
+    action: 'Move Files',
     run: () => unawaited(app.flattenFolders()),
   ));
 }
@@ -145,12 +145,12 @@ void askFlatten(AppModel app) {
 void askResetGroups(AppModel app) {
   if (app.isMovingFiles) return;
   app.ask((
-    title: 'Reset all groups?',
+    title: 'Remove all groups?',
     text:
         'Every group is removed and all books go back to the top of the library. Files stay '
         'where they are on disk.'
         '${app.mirrorsFolders ? ' Matching with subfolders is turned off.' : ''}',
-    action: 'Reset Groups',
+    action: 'Remove Groups',
     run: () => unawaited(app.resetGroups()),
   ));
 }

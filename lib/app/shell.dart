@@ -273,7 +273,7 @@ class _BookView extends StatelessWidget {
               const SizedBox(height: 18),
               if (tab.entry.reflow) ...[
                 TextButton(
-                  'Turn Off Reflow',
+                  'Show Original Pages',
                   isMain: true,
                   onTap: () => app.turnOffReflow(tab),
                 ),

@@ -38,7 +38,8 @@ class Gallery extends StatelessWidget {
     if (app.entries.isEmpty && app.groups.isEmpty) return _Empty(app);
     return LayoutBuilder(
       builder: (context, box) {
-        final (:count, :width, :side) = galleryColumns(box.maxWidth, app.galleryScale);
+        final columns = galleryColumns(box.maxWidth, app.galleryScale);
+        final (:width, :side) = (width: columns.width, side: columns.side);
         final wanted = foldText(app.query.trim());
         // A search looks through all below the group on screen.
         final shown = [
@@ -113,21 +114,6 @@ class Gallery extends StatelessWidget {
                       if (HiddenBooks.isNeeded(app))
                         TextButton('Hidden & Missing', onTap: () => unawaited(app.showHidden())),
                       const Spacer(),
-                      IconButton(
-                        Glyph.minus,
-                        label: 'Smaller covers',
-                        onTap: () => app.zoomGallery(-1),
-                      ),
-                      IconButton(
-                        Glyph.plus,
-                        label: 'Bigger covers',
-                        onTap: () => app.zoomGallery(1),
-                      ),
-                      const SizedBox(width: 6),
-                      TextButton(
-                        app.isPicking ? 'Done' : 'Select',
-                        onTap: app.isPicking ? app.stopPicking : app.startPicking,
-                      ),
                     ],
                   ),
                 ),
@@ -156,8 +142,7 @@ class Gallery extends StatelessWidget {
                       ),
                     BookGrid(
                       scale: app.galleryScale,
-                      count: count,
-                      side: side,
+                      columns: columns,
                       length: section.items.length,
                       tile: (i) => switch (section.items[i]) {
                         final Entry entry => Carried(
@@ -203,45 +188,59 @@ class Gallery extends StatelessWidget {
   }
 }
 
-/// Whole columns of fixed width, centered as a block.
-({int count, double width, double side}) galleryColumns(double room, double scale) {
-  final cover = Sizes.coverWidth * scale;
-  // Small covers may stand in longer rows.
-  final most = (12 / math.min(1, scale)).floor();
-  final count = ((room - 96 + Gallery._gap) / (cover + Gallery._gap)).floor().clamp(1, most);
-  final width = count * (cover + Gallery._gap) - Gallery._gap;
-  return (count: count, width: width, side: (room - width) / 2);
+/// Where the covers of the gallery go. The block and what is above it keep the place they
+/// have with covers of the usual size, so that only the covers change with [scale]: as
+/// many as fit in a row, [gap] apart.
+typedef Columns = ({double width, double side, double room, int count, double gap});
+
+Columns galleryColumns(double room, double scale) {
+  const usual = Sizes.coverWidth, gap = Gallery._gap;
+  final most = ((room - 96 + gap) / (usual + gap)).floor().clamp(1, 12);
+  final width = most * (usual + gap) - gap;
+  final cover = usual * scale;
+  final count = math.max(1, ((width + gap) / (cover + gap)).floor());
+  return (
+    width: width,
+    side: (room - width) / 2,
+    room: room,
+    count: count,
+    // A full row ends where the block does.
+    gap: count > 1 ? (width - count * cover) / (count - 1) : 0,
+  );
 }
 
 class BookGrid extends StatelessWidget {
   const BookGrid({
     super.key,
-    required this.count,
-    required this.side,
+    required this.columns,
     required this.length,
     required this.tile,
     required this.scale,
   });
   final double scale;
-  final int count;
-  final double side;
+  final Columns columns;
   final int length;
   final Widget Function(int) tile;
 
   @override
-  Widget build(BuildContext context) => SliverPadding(
-    padding: EdgeInsets.symmetric(horizontal: side),
-    sliver: SliverGrid.builder(
-      itemCount: length,
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: count,
-        crossAxisSpacing: Gallery._gap,
-        mainAxisSpacing: 28,
-        mainAxisExtent: Sizes.coverWidth / Sizes.coverRatio * scale + Gallery._below(context),
+  Widget build(BuildContext context) {
+    final (:width, :side, :room, :count, :gap) = columns;
+    // One large cover may be wider than the block.
+    final wide = math.max(width, Sizes.coverWidth * scale);
+    return SliverPadding(
+      padding: EdgeInsets.only(left: side, right: math.max(0, room - side - wide)),
+      sliver: SliverGrid.builder(
+        itemCount: length,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: count,
+          crossAxisSpacing: gap,
+          mainAxisSpacing: 28,
+          mainAxisExtent: Sizes.coverWidth / Sizes.coverRatio * scale + Gallery._below(context),
+        ),
+        itemBuilder: (context, i) => tile(i),
       ),
-      itemBuilder: (context, i) => tile(i),
-    ),
-  );
+    );
+  }
 }
 
 /// Where the gallery is: the top and the groups down to the one on screen.
@@ -456,12 +455,10 @@ class BookTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     Widget cover = Opacity(opacity: entry.isMissing ? .4 : 1, child: BookCover(app, entry));
+    // The mark lies on the cover itself, whatever its shape.
+    if (actions == null) cover = PickMark(app, entry, order: order, child: cover);
     cover = _Scaled(app.galleryScale, child: cover);
-    if (actions case final actions?) {
-      cover = _WithActions(actions, child: cover);
-    } else {
-      cover = PickMark(app, entry, child: cover);
-    }
+    if (actions case final actions?) cover = _WithActions(actions, child: cover);
     return Semantics(
       button: actions == null,
       label: entry.title,

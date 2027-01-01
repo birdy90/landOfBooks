@@ -512,7 +512,7 @@ void main() {
       await box.book('books/E/cover.jpg');
       await app.scanFolder();
       askFlatten(app);
-      expect(app.question!.title, 'Flatten the folder structure?');
+      expect(app.question!.title, 'Move all books out of subfolders?');
       await app.flattenFolders();
       expect(box.has('books/a.txt'), isTrue);
       expect(box.has('books/a (2).txt'), isTrue);
