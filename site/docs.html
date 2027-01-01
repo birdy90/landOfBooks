@@ -134,15 +134,17 @@
   <main id="top" class="mx-auto max-w-2xl px-6 pt-10 pb-24">
       <h1 id="title" tabindex="-1" class="font-serif text-4xl font-semibold text-balance sm:text-5xl">Documentation</h1>
       <p class="mt-6 text-lg leading-relaxed text-muted">Here’s every setting in LandOfBooks and when you might want it. Nothing here is required reading. The app is fine as it comes, so dip in when something bugs you.</p>
-      <nav aria-label="On this page" class="mt-8 flex flex-wrap gap-2 text-sm text-muted"><a href="#start" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Finding the settings</a><a href="#gallery" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Your shelf</a><a href="#app" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Look and feel</a><a href="#library" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Books on your disk</a><a href="#book" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">The book in front of you</a><a href="#pages" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Pages side by side</a><a href="#text" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Typography</a><a href="#background" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Background</a><a href="#wallpaper" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Wallpaper</a></nav>
+      <nav aria-label="On this page" class="mt-8 flex flex-wrap gap-2 text-sm text-muted"><a href="#start" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Finding the settings</a><a href="#general" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">General</a><a href="#library" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Library</a><a href="#display" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Display</a><a href="#pages" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">The page bar</a><a href="#text" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Typography</a><a href="#background" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Background</a><a href="#wallpaper" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Wallpaper</a><a href="#shelf" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Not in the panel</a></nav>
       <section id="start" aria-labelledby="start-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
         <h2 id="start-title" class="font-serif text-3xl font-semibold">Finding the settings</h2>
-        <p class="mt-4 leading-relaxed">Everything lives in one panel. Open it with the button in the title bar, or press ⌘, on a Mac and Ctrl+, on Windows and Linux. There’s no “Save” button: what you change happens right away, so the easiest way to learn an option is to flip it and look.</p>
+        <p class="mt-4 leading-relaxed">Everything lives in one panel, sorted into four groups: General, Library, Display and Wallpaper. Open it with the button in the title bar, or press ⌘, on a Mac and Ctrl+, on Windows and Linux. There’s no “Save” button: what you change happens right away, so the easiest way to learn an option is to flip it and look.</p>
         <p class="mt-4 leading-relaxed">Most settings apply to all your books. A few, like the text size or cropped margins, are remembered for the one book you have open, because a scanned textbook and a paperback novel rarely want the same thing.</p>
       </section>
-      <section id="gallery" aria-labelledby="gallery-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
-        <h2 id="gallery-title" class="font-serif text-3xl font-semibold">Your shelf</h2>
-        <p class="mt-4 leading-relaxed">These decide how the gallery, the screen with all your covers, is arranged.</p>
+      <section id="general" aria-labelledby="general-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
+        <h2 id="general-title" class="font-serif text-3xl font-semibold">General</h2>
+        <p class="mt-4 leading-relaxed">Mostly about the gallery, the screen with all your covers, plus a few habits of the app itself.</p>
+        <img src="assets/shots/panel-general-light.avif" width="1276" height="1078" alt="The General group of the settings panel" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line dark:hidden">
+        <img src="assets/shots/panel-general-dark.avif" width="1276" height="1078" alt="The General group of the settings panel" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line light:hidden">
         <h3 class="mt-10 font-serif text-xl font-semibold">Sort By</h3>
         <p class="mt-4 leading-relaxed">“Recent” puts the book you opened last in front, which is what you want if you hop between a couple of books. “Title” is plain alphabetical order, handy once the shelf gets big and you know what you’re looking for.</p>
         <h3 class="mt-10 font-serif text-xl font-semibold">Started First and Finished Last</h3>
@@ -151,17 +153,18 @@
         <p class="mt-4 leading-relaxed">This one shows up when “Started First” is on, and it matters if you use groups. Say your current novel sits inside a group called “Fiction”. With the option on, it still appears at the top of the home screen, so you don’t have to go digging for it.</p>
         <h3 class="mt-10 font-serif text-xl font-semibold">File Type on Covers</h3>
         <p class="mt-4 leading-relaxed">A small label on each cover saying EPUB, PDF, DJVU and so on. It helps when you have the same book twice in different formats. If you find it noisy, switch it off.</p>
-      </section>
-      <section id="app" aria-labelledby="app-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
-        <h2 id="app-title" class="font-serif text-3xl font-semibold">Look and feel</h2>
         <h3 class="mt-10 font-serif text-xl font-semibold">Appearance</h3>
         <p class="mt-4 leading-relaxed">“Light”, “Dark”, or “System”, which follows your computer. If your machine goes dark in the evening, the app goes with it. This is about the app itself; the color behind a page has its own setting, <a href="#background" class="underline underline-offset-4">Background</a>.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">After Closing a Tab</h3>
+        <p class="mt-4 leading-relaxed">“Next Tab” takes you to the book beside the one you closed, which feels like a browser. Choose “Gallery” if closing a book means you’re done with it and want to pick something else.</p>
         <h3 class="mt-10 font-serif text-xl font-semibold">Drag Pages with Mouse</h3>
         <p class="mt-4 leading-relaxed">Lets you grab a page and pull it around, which is nice when you’ve zoomed into a map or you’re scrolling with a mouse that has no wheel to speak of. It works on zoomed pages and in continuous scroll. A drag that starts on text still selects the text, as you’d expect.</p>
       </section>
       <section id="library" aria-labelledby="library-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
-        <h2 id="library-title" class="font-serif text-3xl font-semibold">Books on your disk</h2>
-        <p class="mt-4 leading-relaxed">You can just open files one by one and never touch any of this. The app remembers where they are and leaves them alone.</p>
+        <h2 id="library-title" class="font-serif text-3xl font-semibold">Library</h2>
+        <p class="mt-4 leading-relaxed">This is about your books as files. You can just open them one by one and never touch any of it. The app remembers where they are and leaves them alone.</p>
+        <img src="assets/shots/panel-library-light.avif" width="1276" height="1078" alt="The Library group of the settings panel" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line dark:hidden">
+        <img src="assets/shots/panel-library-dark.avif" width="1276" height="1078" alt="The Library group of the settings panel" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line light:hidden">
         <h3 class="mt-10 font-serif text-xl font-semibold">Books Folder</h3>
         <p class="mt-4 leading-relaxed">Point the app at a folder, say the one where your downloaded books end up, and anything new in it appears on the shelf by itself. You can change your mind later with the small cross next to the folder name, and “Open” shows the folder in your file manager.</p>
         <h3 class="mt-10 font-serif text-xl font-semibold">Gather All Books Here</h3>
@@ -173,9 +176,14 @@
         <h3 class="mt-10 font-serif text-xl font-semibold">Reset Groups</h3>
         <p class="mt-4 leading-relaxed">Removes all groups and puts every book back at the top level. Files stay wherever they are on disk. You’ll only see the button once you have a group.</p>
       </section>
-      <section id="book" aria-labelledby="book-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
-        <h2 id="book-title" class="font-serif text-3xl font-semibold">The book in front of you</h2>
-        <p class="mt-4 leading-relaxed">These appear while a book is open, and each book keeps its own.</p>
+      <section id="display" aria-labelledby="display-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
+        <h2 id="display-title" class="font-serif text-3xl font-semibold">Display</h2>
+        <p class="mt-4 leading-relaxed">How books look on screen. When a book is open, the panel starts here.</p>
+        <img src="assets/shots/panel-display-light.avif" width="1276" height="1078" alt="The Display group of the settings panel" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line dark:hidden">
+        <img src="assets/shots/panel-display-dark.avif" width="1276" height="1078" alt="The Display group of the settings panel" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line light:hidden">
+        <h3 class="mt-10 font-serif text-xl font-semibold">Show Status Bar</h3>
+        <p class="mt-4 leading-relaxed">The thin line under the pages that tells you where you are. Turn it off if numbers make you count how much is left. It applies to every book.</p>
+        <p class="mt-4 leading-relaxed">Next come the options that belong to the open book alone, so each book keeps its own.</p>
         <h3 class="mt-10 font-serif text-xl font-semibold">View</h3>
         <p class="mt-4 leading-relaxed">“Pages” turns one page at a time, like paper. “Continuous Scroll” makes the book one long strip, which suits articles and anything you skim.</p>
         <h3 class="mt-10 font-serif text-xl font-semibold">Text Size</h3>
@@ -186,13 +194,13 @@
         <p class="mt-4 leading-relaxed">Also for PDF and DjVu, and only when the file has real text inside. It pours the words out of their fixed pages so they wrap to your window, and then the text settings below apply. Great for a two-column paper on a small screen. Tables and fancy layouts may come out odd, and you can switch back any time.</p>
       </section>
       <section id="pages" aria-labelledby="pages-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
-        <h2 id="pages-title" class="font-serif text-3xl font-semibold">Pages side by side</h2>
+        <h2 id="pages-title" class="font-serif text-3xl font-semibold">The page bar</h2>
         <p class="mt-4 leading-relaxed">These aren’t in the settings panel. Move the mouse to the bottom of an open book and you’ll find them on the page bar.</p>
-        <p class="mt-4 leading-relaxed">You can show one page, two pages like an open book, or let the width of the window decide. The fourth button is continuous scroll. “First Page Alone” is for the two page view: it leaves the cover by itself, so the rest pair up the way they would in print. If a spread in a comic looks split down the middle, try this button first.</p>
+        <p class="mt-4 leading-relaxed">You can show one page, two pages like an open book, or let the width of the window decide. The fourth button is continuous scroll. “First Page Alone” works only with “Two Pages” picked, and is dimmed otherwise: it leaves the cover by itself, so the rest pair up the way they would in print. If a spread in a comic looks split down the middle, try this button first.</p>
       </section>
       <section id="text" aria-labelledby="text-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
         <h2 id="text-title" class="font-serif text-3xl font-semibold">Typography</h2>
-        <p class="mt-4 leading-relaxed">These apply to every book with flowing text at once, so you set them up once and forget about them.</p>
+        <p class="mt-4 leading-relaxed">Further down in Display. These apply to every book with flowing text at once, so you set them up once and forget about them.</p>
         <h3 class="mt-10 font-serif text-xl font-semibold">Typeface</h3>
         <p class="mt-4 leading-relaxed">“Original” keeps the fonts the book came with, or uses Literata if it has none. Literata, New York and SF Pro are ready to pick, and so is OpenDyslexic, whose letters are heavier at the bottom to make them harder to mix up. “Other Font” opens the list of everything installed on your computer.</p>
         <h3 class="mt-10 font-serif text-xl font-semibold">Line Spacing</h3>
@@ -215,8 +223,20 @@
       </section>
       <section id="wallpaper" aria-labelledby="wallpaper-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
         <h2 id="wallpaper-title" class="font-serif text-3xl font-semibold">Wallpaper</h2>
+        <p class="mt-4 leading-relaxed">The last group in the list.</p>
+        <img src="assets/shots/panel-wallpaper-light.avif" width="1276" height="1078" alt="The Wallpaper group of the settings panel" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line dark:hidden">
+        <img src="assets/shots/panel-wallpaper-dark.avif" width="1276" height="1078" alt="The Wallpaper group of the settings panel" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line light:hidden">
         <p class="mt-4 leading-relaxed">Pure decoration, and I won’t pretend otherwise. You can put a quiet pattern behind your covers: dots, a grid, lines, crosses, waves or hexagons, in three sizes. Or choose a picture of your own. The app keeps a copy of it, so it’s fine if you later delete the original.</p>
         <p class="mt-4 leading-relaxed">“Show In” decides whether the wallpaper stays in the gallery or follows you everywhere. A photo can also be tiled, with a slider for how big each tile is.</p>
+      </section>
+      <section id="shelf" aria-labelledby="shelf-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
+        <h2 id="shelf-title" class="font-serif text-3xl font-semibold">Not in the panel</h2>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Cover size</h3>
+        <p class="mt-4 leading-relaxed">The minus and plus buttons at the top of the gallery make the covers smaller or bigger. So do ⌘− and ⌘+, or Ctrl on Windows and Linux, and ⌘0 brings back the usual size.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Picking several books</h3>
+        <p class="mt-4 leading-relaxed">Press “Select”, or ⌘-click a cover (Ctrl-click elsewhere). Shift-click takes everything in between. Then move the lot to a group, or remove it from the library. Removing only takes the books off the shelf, the files stay on your disk.</p>
+        <img src="assets/shots/select-light.avif" srcset="assets/shots/select-light-1200.avif 1200w, assets/shots/select-light.avif 2400w" sizes="(min-width: 42rem) 39rem, 100vw" width="2400" height="1560" alt="Two books picked in the gallery, with the actions for them below" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line dark:hidden">
+        <img src="assets/shots/select-dark.avif" srcset="assets/shots/select-dark-1200.avif 1200w, assets/shots/select-dark.avif 2400w" sizes="(min-width: 42rem) 39rem, 100vw" width="2400" height="1560" alt="Two books picked in the gallery, with the actions for them below" loading="lazy" class="mt-8 h-auto w-full rounded-xl ring-1 ring-line light:hidden">
       </section>
   </main>
 
