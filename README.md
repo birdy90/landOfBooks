@@ -1,38 +1,118 @@
+<div align="center">
+
+<img src="docs/readme/icon.svg" width="112" alt="">
+
 # LandOfBooks
 
-A quiet, fully offline book reader for macOS, Linux and Windows: PDF, DjVu, EPUB, FB2 (also zipped), MOBI,
-AZW3, comics (CBZ, CBR), and TXT, RTF and Word 97–2004 (DOC) files. It turns pages one by one; continuous scrolling is an option for
-each book. Books have search, bookmarks and notes. PDF and DjVu can have their margins cut
-off, or their text reflowed to fit the window.
+**A quiet place to read.**
 
-The interface is Flutter (Impeller). Parsing, styles, rendering of PDF and DjVu, covers
-and the library are in Rust, connected with flutter_rust_bridge.
+A minimal, source available book reader for macOS, Windows and Linux.<br>
+It works fully offline and opens straight to the page you left.
 
-Ready builds are on the [releases page](https://github.com/birdy90/landOfBooks/releases):
-macOS 13 or later on Apple silicon, Windows x64, and Linux x64 as deb, rpm, AppImage and
-tar.gz. They are not signed. The
-app is made for the Mac first; the Linux and Windows ones are newer.
+[**Download**](https://github.com/birdy90/landOfBooks/releases/latest) &nbsp;·&nbsp; [Website](https://landofbooks.bederdinov.me) &nbsp;·&nbsp; [Documentation](https://landofbooks.bederdinov.me/docs.html)
 
-A folder can be chosen in the settings: the app watches it while it runs, looks through it again
-at launch and each time you come back to the app, and adds new books from it. Books removed from the gallery, and those whose file is gone, are on their own page:
-there they can be restored, found again, moved to the Trash or forgotten.
+`PDF` `DjVu` `EPUB` `FB2` `MOBI` `AZW3` `CBZ` `CBR` `TXT` `RTF` `DOC`
 
-Books can be put into groups, also nested ones, from their menu or by dragging them onto a
-group. A group is kept in the library only. A book dragged among the started, unread and
-read ones changes its progress with it. With a
-books folder, the settings can also move all books into it, keep its subfolders the same as
-the groups for the files that are in it, or bring those files back to its top. The wallpaper is one of several drawn patterns or a picture of your own.
+</div>
 
-## Install on macOS from the sources
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/gallery-dark.webp">
+  <img src="docs/readme/gallery-light.webp" alt="The gallery: books with their covers and groups" width="100%">
+</picture>
 
-    script/install.sh
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/reading-dark.webp">
+  <img src="docs/readme/reading-light.webp" alt="The page, and nothing else" width="100%">
+</picture>
+
+**The page, and nothing else**<br>
+Turn pages one by one, or scroll continuously, chosen for each book. Controls appear when you need them and leave when you don’t.
+
+</td>
+<td width="50%" valign="top">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/settings-dark.webp">
+  <img src="docs/readme/settings-light.webp" alt="Set it the way you read" width="100%">
+</picture>
+
+**Set it the way you read**<br>
+Text size, spacing, margins and hyphenation. Literata, OpenDyslexic or any font on your computer. Six backgrounds, from white to black.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/search-dark.webp">
+  <img src="docs/readme/search-light.webp" alt="Find that line again" width="100%">
+</picture>
+
+**Find that line again**<br>
+In English and Russian, search finds other forms of a word too. Bookmarks and notes live in the same sidebar.
+
+</td>
+<td width="50%" valign="top">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/split-dark.webp">
+  <img src="docs/readme/split-light.webp" alt="Two places at once" width="100%">
+</picture>
+
+**Two places at once**<br>
+Drag a tab to one side to read two books together, or open a second view of the same book.
+
+</td>
+</tr>
+</table>
+
+## The rest of the shelf
+
+- **Groups**, also nested ones. Make them from a book's menu or by dragging books onto them.
+- **Reading progress** by drag and drop between the started, unread and read books.
+- **A watched folder**: new books in it are added while the app runs, at launch and each time you come back. The app can also move all books into it and match its subfolders to your groups.
+- **Removed and missing books** have their own page, where they can be restored, found again, moved to the Trash or forgotten.
+- **Crop and reflow** for PDF and DjVu: cut the margins off, or fit the text to the window.
+- **Wallpaper**: one of several drawn patterns, or a picture of your own.
+- **Private**: no account and no network permission. Book contents are never changed, and files stay where they are unless you ask the app to move them.
+- **Fast core**: the interface is Flutter (Impeller); parsing, styles, PDF and DjVu rendering, covers and the library are in Rust, connected with flutter_rust_bridge.
+
+## Download
+
+Ready builds are on the [releases page](https://github.com/birdy90/landOfBooks/releases/latest). FB2 books may also be zipped, and DOC means Word 97–2004.
+
+| System | Requirements | Packages |
+| --- | --- | --- |
+| **macOS** | macOS 13 or later, Apple silicon | zip |
+| **Windows** | x64 | zip |
+| **Linux** | x64 | deb, rpm, AppImage, tar.gz |
+
+The apps are not signed, so your system warns you the first time. The app is made for the Mac first; the Linux and Windows ones are newer.
+
+## More
+
+<details>
+<summary><b>Install on macOS from the sources</b></summary>
+<br>
+
+script/install.sh
 
 builds the app and puts it into `/Applications`. It asks a running copy to quit,
 replaces only an earlier LandOfBooks, and stops if something else has that name. The
 library, the places in books and the access to files stay. `script/install.sh FOLDER`
 installs into another folder.
 
-## Build
+</details>
+
+<details>
+<summary><b>Build</b></summary>
+<br>
 
 On a Mac with Apple silicon it needs:
 
@@ -91,7 +171,11 @@ into `.tools/` as well.
 `python3 script/measure_startup.py 5` measures the launch time. The screen must be
 unlocked, because macOS draws nothing behind the lock.
 
-## Data
+</details>
+
+<details>
+<summary><b>Where the data is, and how to reset</b></summary>
+<br>
 
 On Linux everything is in `~/.local/share/landofbooks`, on Windows in
 `%APPDATA%\\LandOfBooks`. On macOS it is in the app's container:
@@ -109,7 +193,11 @@ network permission. Passwords of PDF files are not saved.
 **Reset:** quit the app and move that folder to the Trash. The app begins with an empty
 library, and the books themselves are not touched. To go back, quit and put it back.
 
-## Signing on macOS
+</details>
+
+<details>
+<summary><b>Signing on macOS</b></summary>
+<br>
 
 The app is signed only for this Mac ("Sign to Run Locally"), without a certificate. macOS
 finds the container and the saved permissions by the identifier
@@ -120,7 +208,11 @@ add an Apple ID in Xcode, Settings, Accounts, and choose the team for the Runner
 The fonts Literata and OpenDyslexic come with the app, under the SIL Open Font License; the
 license texts are next to them in `assets/fonts`.
 
-## Known limits
+</details>
+
+<details>
+<summary><b>Known limits</b></summary>
+<br>
 
 - DOC, RTF and TXT: DOC gives the text only, RTF also bold and italics; pictures, tables and
   footnotes are lost. DOCX is not supported.
@@ -138,6 +230,8 @@ license texts are next to them in `assets/fonts`.
 - Books that were not used for five minutes, or are behind two newer ones, are closed in
   the background. They open again at the same place, but a selection is lost. A PDF with a
   password stays open until its tab is closed.
+
+</details>
 
 ## License
 
