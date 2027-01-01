@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") || "light dark"; } catch {}
+  </script>
+  <title>Documentation | LandOfBooks</title>
+  <meta name="description" content="Every setting of the LandOfBooks reader, explained with examples.">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <!-- A newer version needs a new hash: openssl dgst -sha384 -binary FILE | openssl base64 -A -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js"
+    integrity="sha384-t+qLIxS5zM/KF99/doWY+dxTsavdvgayaZt8A9ntLsUjEkiXzYl5M3Ij8zVFPL9j" crossorigin="anonymous"></script>
+  <style type="text/tailwindcss">
+    @font-face {
+      font-family: "Literata";
+      src: url("assets/fonts/Literata.woff2") format("woff2");
+      font-weight: 200 900;
+      font-display: swap;
+    }
+
+    @theme {
+      --font-serif: "Literata", ui-serif, Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-sans-serif, system-ui, sans-serif;
+
+      /* Each color has a light and a dark value; `color-scheme` picks one. */
+      --color-page: light-dark(#fbfaf7, #141519);
+      --color-card: light-dark(#ffffff, #202127);
+      --color-line: light-dark(#e4e1da, #32343c);
+      --color-ink: light-dark(#1c1c1e, #ffffff);
+      --color-muted: light-dark(#55575f, #a9acb6);
+      --color-orange: light-dark(#a9410b, #ff7a3d);
+      --color-blue: light-dark(#1560b8, #5cc8ff);
+      --color-glow: light-dark(#dcecff, #1d2a42);
+    }
+
+    /* The system's theme, unless the visitor has picked the other one. The switch in the header
+       changes the <meta name="color-scheme">, and these rules follow it. */
+    :root {
+      color-scheme: light dark;
+      accent-color: var(--color-blue);
+
+      &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+
+      &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
+    }
+
+    @custom-variant dark {
+      &:where(:root:has(> head > meta[name="color-scheme"][content="dark"]) *) {
+        @slot;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        &:where(:root:has(> head > meta[name="color-scheme"][content="light dark"]) *) {
+          @slot;
+        }
+      }
+    }
+
+    @custom-variant light {
+      &:where(:root:has(> head > meta[name="color-scheme"][content="light"]) *) {
+        @slot;
+      }
+
+      @media not (prefers-color-scheme: dark) {
+        &:where(:root:has(> head > meta[name="color-scheme"][content="light dark"]) *) {
+          @slot;
+        }
+      }
+    }
+
+    @layer base {
+      h1,
+      h2,
+      h3 {
+        font-size-adjust: from-font;
+      }
+
+      :where(a, button):focus-visible {
+        outline: 3px solid var(--color-blue);
+        outline-offset: 3px;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        html {
+          scroll-behavior: smooth;
+        }
+      }
+    }
+
+    @layer components {
+      /* A screenshot of the app window, with the corners of a Mac window. */
+      .window {
+        @apply block h-auto w-full shadow-2xl ring-1 shadow-black/15 ring-black/10 dark:shadow-black/50 dark:ring-white/10;
+        border-radius: 1.4% / 2.15%;
+      }
+    }
+  </style>
+  <script src="theme.js" defer></script>
+  <!-- Cookie-free visit statistics -->
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="2b423dd9-c740-49dd-8f6a-4e25ca69e6e5"></script>
+</head>
+<body class="bg-page font-sans text-ink antialiased">
+  <a href="#title" class="sr-only rounded-lg bg-card focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10 focus:px-4 focus:py-2">Skip to content</a>
+  <header class="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+    <a href="index.html" class="flex items-center gap-3 font-serif text-lg font-semibold">
+      <img src="assets/icon.svg" width="36" height="36" alt="" class="size-9">
+      LandOfBooks
+    </a>
+    <div class="flex items-center gap-2 sm:gap-4">
+      <nav aria-label="Page" class="hidden gap-6 text-sm text-muted sm:flex">
+        <a href="index.html#reading" class="py-2 hover:text-ink">Reading</a>
+        <a href="index.html#more" class="py-2 hover:text-ink">Features</a>
+        <a href="index.html#download" class="py-2 hover:text-ink">Download</a>
+        <a href="docs.html" aria-current="page" class="py-2 text-ink">Documentation</a>
+      </nav>
+      <a href="https://github.com/birdy90/landOfBooks" class="flex h-10 items-center justify-center gap-2 px-4 text-sm max-sm:w-10 max-sm:px-0 rounded-full bg-ink font-semibold text-page hover:opacity-85">
+        <svg aria-hidden="true" viewBox="0 0 16 16" class="size-5 fill-current"><path id="github-mark" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27s-1.36.09-2 .27c-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
+        <span class="max-sm:sr-only">GitHub</span>
+      </a>
+      <button type="button" id="theme" aria-label="Dark theme" aria-pressed="false" hidden class="grid size-10 cursor-pointer place-items-center rounded-full ring-1 ring-line hover:bg-card [&[hidden]]:hidden">
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 fill-none stroke-current stroke-2 dark:hidden"><path d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z" stroke-linejoin="round"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="hidden size-5 fill-none stroke-current stroke-2 dark:block"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.900 4.900l1.400 1.400m11.400 11.400 1.400 1.400M19.100 4.900l-1.400 1.400M6.300 17.700l-1.400 1.400" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="mx-auto max-w-2xl px-6 pt-10 pb-24">
+      <h1 id="title" tabindex="-1" class="font-serif text-4xl font-semibold text-balance sm:text-5xl">Documentation</h1>
+      <p class="mt-6 text-lg leading-relaxed text-muted">Here’s every setting in LandOfBooks and when you might want it. Nothing here is required reading. The app is fine as it comes, so dip in when something bugs you.</p>
+      <nav aria-label="On this page" class="mt-8 flex flex-wrap gap-2 text-sm text-muted"><a href="#start" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Finding the settings</a><a href="#gallery" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Your shelf</a><a href="#app" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Look and feel</a><a href="#library" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Books on your disk</a><a href="#book" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">The book in front of you</a><a href="#pages" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Pages side by side</a><a href="#text" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Typography</a><a href="#background" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Background</a><a href="#wallpaper" class="rounded-full px-4 py-1.5 ring-1 ring-line hover:bg-card">Wallpaper</a></nav>
+      <section id="start" aria-labelledby="start-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
+        <h2 id="start-title" class="font-serif text-3xl font-semibold">Finding the settings</h2>
+        <p class="mt-4 leading-relaxed">Everything lives in one panel. Open it with the button in the title bar, or press ⌘, on a Mac and Ctrl+, on Windows and Linux. There’s no “Save” button: what you change happens right away, so the easiest way to learn an option is to flip it and look.</p>
+        <p class="mt-4 leading-relaxed">Most settings apply to all your books. A few, like the text size or cropped margins, are remembered for the one book you have open, because a scanned textbook and a paperback novel rarely want the same thing.</p>
+      </section>
+      <section id="gallery" aria-labelledby="gallery-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
+        <h2 id="gallery-title" class="font-serif text-3xl font-semibold">Your shelf</h2>
+        <p class="mt-4 leading-relaxed">These decide how the gallery, the screen with all your covers, is arranged.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Sort By</h3>
+        <p class="mt-4 leading-relaxed">“Recent” puts the book you opened last in front, which is what you want if you hop between a couple of books. “Title” is plain alphabetical order, handy once the shelf gets big and you know what you’re looking for.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Started First and Finished Last</h3>
+        <p class="mt-4 leading-relaxed">With “Started First” on, books you’re in the middle of get their own spot at the top. “Finished Last” does the opposite for the ones you’re done with and moves them to the bottom, out of the way. Turn both off if you’d rather see one mixed shelf.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">All Started on Home</h3>
+        <p class="mt-4 leading-relaxed">This one shows up when “Started First” is on, and it matters if you use groups. Say your current novel sits inside a group called “Fiction”. With the option on, it still appears at the top of the home screen, so you don’t have to go digging for it.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">File Type on Covers</h3>
+        <p class="mt-4 leading-relaxed">A small label on each cover saying EPUB, PDF, DJVU and so on. It helps when you have the same book twice in different formats. If you find it noisy, switch it off.</p>
+      </section>
+      <section id="app" aria-labelledby="app-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
+        <h2 id="app-title" class="font-serif text-3xl font-semibold">Look and feel</h2>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Appearance</h3>
+        <p class="mt-4 leading-relaxed">“Light”, “Dark”, or “System”, which follows your computer. If your machine goes dark in the evening, the app goes with it. This is about the app itself; the color behind a page has its own setting, <a href="#background" class="underline underline-offset-4">Background</a>.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Drag Pages with Mouse</h3>
+        <p class="mt-4 leading-relaxed">Lets you grab a page and pull it around, which is nice when you’ve zoomed into a map or you’re scrolling with a mouse that has no wheel to speak of. It works on zoomed pages and in continuous scroll. A drag that starts on text still selects the text, as you’d expect.</p>
+      </section>
+      <section id="library" aria-labelledby="library-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
+        <h2 id="library-title" class="font-serif text-3xl font-semibold">Books on your disk</h2>
+        <p class="mt-4 leading-relaxed">You can just open files one by one and never touch any of this. The app remembers where they are and leaves them alone.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Books Folder</h3>
+        <p class="mt-4 leading-relaxed">Point the app at a folder, say the one where your downloaded books end up, and anything new in it appears on the shelf by itself. You can change your mind later with the small cross next to the folder name, and “Open” shows the folder in your file manager.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Gather All Books Here</h3>
+        <p class="mt-4 leading-relaxed">If your books are scattered around the computer, this moves them all into the books folder. It really does move the files, so the app asks first and tells you how many. Your place in each book, your bookmarks and notes come along.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Match Groups to Subfolders</h3>
+        <p class="mt-4 leading-relaxed">With this on, your groups and your folders mirror each other: drop a book into the “History” group and its file moves into a “History” subfolder. I like it because the order survives outside the app. If you’d rather keep groups as something only the app knows about, leave it off.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Flatten Folder Structure</h3>
+        <p class="mt-4 leading-relaxed">The way back: every file comes out of the subfolders into the books folder itself, and empty folders are removed. Your groups stay in the app, they just stop being tied to folders.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Reset Groups</h3>
+        <p class="mt-4 leading-relaxed">Removes all groups and puts every book back at the top level. Files stay wherever they are on disk. You’ll only see the button once you have a group.</p>
+      </section>
+      <section id="book" aria-labelledby="book-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
+        <h2 id="book-title" class="font-serif text-3xl font-semibold">The book in front of you</h2>
+        <p class="mt-4 leading-relaxed">These appear while a book is open, and each book keeps its own.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">View</h3>
+        <p class="mt-4 leading-relaxed">“Pages” turns one page at a time, like paper. “Continuous Scroll” makes the book one long strip, which suits articles and anything you skim.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Text Size</h3>
+        <p class="mt-4 leading-relaxed">For books where the text can flow, such as EPUB, FB2 or MOBI. Press plus until your eyes relax.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Crop Margins</h3>
+        <p class="mt-4 leading-relaxed">For PDF and DjVu. Scans often have wide white borders that waste half the screen; this trims them so the text gets bigger without you zooming.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Reflow Text</h3>
+        <p class="mt-4 leading-relaxed">Also for PDF and DjVu, and only when the file has real text inside. It pours the words out of their fixed pages so they wrap to your window, and then the text settings below apply. Great for a two-column paper on a small screen. Tables and fancy layouts may come out odd, and you can switch back any time.</p>
+      </section>
+      <section id="pages" aria-labelledby="pages-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
+        <h2 id="pages-title" class="font-serif text-3xl font-semibold">Pages side by side</h2>
+        <p class="mt-4 leading-relaxed">These aren’t in the settings panel. Move the mouse to the bottom of an open book and you’ll find them on the page bar.</p>
+        <p class="mt-4 leading-relaxed">You can show one page, two pages like an open book, or let the width of the window decide. The fourth button is continuous scroll. “First Page Alone” is for the two page view: it leaves the cover by itself, so the rest pair up the way they would in print. If a spread in a comic looks split down the middle, try this button first.</p>
+      </section>
+      <section id="text" aria-labelledby="text-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
+        <h2 id="text-title" class="font-serif text-3xl font-semibold">Typography</h2>
+        <p class="mt-4 leading-relaxed">These apply to every book with flowing text at once, so you set them up once and forget about them.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Typeface</h3>
+        <p class="mt-4 leading-relaxed">“Original” keeps the fonts the book came with, or uses Literata if it has none. Literata, New York and SF Pro are ready to pick, and so is OpenDyslexic, whose letters are heavier at the bottom to make them harder to mix up. “Other Font” opens the list of everything installed on your computer.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Line Spacing</h3>
+        <p class="mt-4 leading-relaxed">More air between lines makes long evenings easier. Less fits more on the screen.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Margins</h3>
+        <p class="mt-4 leading-relaxed">“Narrow”, “Normal” or “Wide”. On a big monitor, wide margins keep the lines from getting so long that you lose your place.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Justify Text</h3>
+        <p class="mt-4 leading-relaxed">Makes both edges of the column straight, like in most printed books. Leave it off if you prefer even gaps between words.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Hyphenation</h3>
+        <p class="mt-4 leading-relaxed">Breaks long words at the end of a line. It’s worth keeping on together with justified text, otherwise some lines get very gappy.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Use Book Styles</h3>
+        <p class="mt-4 leading-relaxed">Publishers add their own indents, fonts and spacing. Usually that’s good. When a book looks strange, say everything is centered or the text is tiny, turn this off and you get a plain, calm page.</p>
+      </section>
+      <section id="background" aria-labelledby="background-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
+        <h2 id="background-title" class="font-serif text-3xl font-semibold">Background</h2>
+        <p class="mt-4 leading-relaxed">The little round samples set the color of the page: Automatic, White, Paper, Sepia, Gray and Black. “Automatic” is light by day and dark when the app is dark. Sepia is easy on the eyes in a warm room, and Black is lovely at night on an OLED screen.</p>
+        <p class="mt-4 leading-relaxed">Flowing text and fixed pages each remember their own choice. PDF and DjVu start out white, because pictures change along with the background, and you may not want your photos tinted until you ask for it.</p>
+        <h3 class="mt-10 font-serif text-xl font-semibold">Page Gap</h3>
+        <p class="mt-4 leading-relaxed">For PDF, DjVu and comics: how much space there is between pages. Pick “None” if you want two pages to meet like a real spread, or “Bigger” if you like to see where one ends.</p>
+      </section>
+      <section id="wallpaper" aria-labelledby="wallpaper-title" class="scroll-mt-6 border-t border-line pt-12 mt-12">
+        <h2 id="wallpaper-title" class="font-serif text-3xl font-semibold">Wallpaper</h2>
+        <p class="mt-4 leading-relaxed">Pure decoration, and I won’t pretend otherwise. You can put a quiet pattern behind your covers: dots, a grid, lines, crosses, waves or hexagons, in three sizes. Or choose a picture of your own. The app keeps a copy of it, so it’s fine if you later delete the original.</p>
+        <p class="mt-4 leading-relaxed">“Show In” decides whether the wallpaper stays in the gallery or follows you everywhere. A photo can also be tiled, with a slider for how big each tile is.</p>
+      </section>
+  </main>
+
+  <footer class="border-t border-line">
+    <div class="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-10 text-sm text-muted sm:flex-row sm:justify-between">
+      <p>LandOfBooks is built with Flutter and Rust.</p>
+      <p class="flex shrink-0 gap-6"><a href="docs.html" class="underline underline-offset-4 hover:text-ink">Documentation</a><a href="https://github.com/birdy90/landOfBooks" class="underline underline-offset-4 hover:text-ink">GitHub</a><a href="https://www.bederdinov.me/" class="underline underline-offset-4 hover:text-ink">bederdinov.me</a></p>
+    </div>
+  </footer>
+</body>
+</html>
