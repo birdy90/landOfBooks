@@ -3416,8 +3416,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Mark dco_decode_mark(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 9)
-      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    if (arr.length != 11)
+      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
     return Mark(
       id: dco_decode_i_64(arr[0]),
       kind: dco_decode_mark_kind(arr[1]),
@@ -3426,8 +3426,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       end: dco_decode_u_32(arr[4]),
       x: dco_decode_f_64(arr[5]),
       y: dco_decode_f_64(arr[6]),
-      quote: dco_decode_String(arr[7]),
-      body: dco_decode_String(arr[8]),
+      width: dco_decode_f_64(arr[7]),
+      height: dco_decode_f_64(arr[8]),
+      quote: dco_decode_String(arr[9]),
+      body: dco_decode_String(arr[10]),
     );
   }
 
@@ -4580,6 +4582,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_end = sse_decode_u_32(deserializer);
     var var_x = sse_decode_f_64(deserializer);
     var var_y = sse_decode_f_64(deserializer);
+    var var_width = sse_decode_f_64(deserializer);
+    var var_height = sse_decode_f_64(deserializer);
     var var_quote = sse_decode_String(deserializer);
     var var_body = sse_decode_String(deserializer);
     return Mark(
@@ -4590,6 +4594,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       end: var_end,
       x: var_x,
       y: var_y,
+      width: var_width,
+      height: var_height,
       quote: var_quote,
       body: var_body,
     );
@@ -5681,6 +5687,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_32(self.end, serializer);
     sse_encode_f_64(self.x, serializer);
     sse_encode_f_64(self.y, serializer);
+    sse_encode_f_64(self.width, serializer);
+    sse_encode_f_64(self.height, serializer);
     sse_encode_String(self.quote, serializer);
     sse_encode_String(self.body, serializer);
   }

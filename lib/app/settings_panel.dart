@@ -14,18 +14,19 @@ import 'group_actions.dart';
 import 'system_fonts.dart';
 import 'wallpaper_settings.dart';
 
-/// The tabs of the panel.
-enum _Tab {
-  general('General'),
-  library('Library'),
-  display('Display'),
-  wallpaper('Wallpaper');
+/// The groups of settings, listed at the left of the panel.
+enum _Group {
+  general('General', Glyph.settings),
+  library('Library', Glyph.folder),
+  display('Display', Glyph.pages),
+  wallpaper('Wallpaper', Glyph.picture);
 
-  const _Tab(this.label);
+  const _Group(this.label, this.glyph);
   final String label;
+  final Glyph glyph;
 }
 
-/// A panel under its button in the title bar. All settings are in it, a tab for each
+/// A panel under its button in the title bar. All settings are in it, a group for each
 /// subject, and everything works at once.
 class SettingsPanel extends StatefulWidget {
   const SettingsPanel(this.app, {super.key});
@@ -37,7 +38,7 @@ class SettingsPanel extends StatefulWidget {
 
 class _SettingsPanelState extends State<SettingsPanel> {
   /// Over a book, how it is shown comes first.
-  late _Tab _tab = widget.app.active == null ? _Tab.general : _Tab.display;
+  late _Group _group = widget.app.active == null ? _Group.general : _Group.display;
 
   @override
   void initState() {
@@ -73,38 +74,78 @@ class _SettingsPanelState extends State<SettingsPanel> {
               child: GestureDetector(
                 onTap: () {},
                 child: Appear(
-                  child: Floating(
-                    width: 430,
-                    padding: const EdgeInsets.fromLTRB(18, 11, 18, 11),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Segments(
-                          values: _Tab.values,
-                          value: _tab,
-                          label: (t) => t.label,
-                          onPick: (t) => setState(() => _tab = t),
-                        ),
-                        const SizedBox(height: 6),
-                        // A low window does not have room for all of it.
-                        Flexible(
-                          child: SingleChildScrollView(
-                            key: ValueKey(_tab),
-                            child: switch (_tab) {
-                              _Tab.general => _General(app),
-                              _Tab.library => _Library(app),
-                              _Tab.display => _Display(app),
-                              _Tab.wallpaper => WallpaperSettings(app, _Row.new),
-                            },
+                  // One size for all groups, so that the list does not jump.
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 640, maxHeight: 540),
+                    child: Floating(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(width: 156, child: _list(context)),
+                          Container(width: .5, color: Palette.of(context).line),
+                          Expanded(
+                            child: SingleChildScrollView(
+                              key: ValueKey(_group),
+                              padding: const EdgeInsets.fromLTRB(20, 11, 20, 14),
+                              child: switch (_group) {
+                                _Group.general => _General(app),
+                                _Group.library => _Library(app),
+                                _Group.display => _Display(app),
+                                _Group.wallpaper => WallpaperSettings(app, _Row.new),
+                              },
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _list(BuildContext context) {
+    final p = Palette.of(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final g in _Group.values)
+            Semantics(
+              button: true,
+              selected: g == _group,
+              child: Hover(
+                builder: (context, over) => GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setState(() => _group = g),
+                  child: Container(
+                    height: 32,
+                    margin: const EdgeInsets.only(bottom: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 9),
+                    decoration: BoxDecoration(
+                      color: g == _group
+                          ? p.barTrack
+                          : over
+                          ? p.hover
+                          : null,
+                      borderRadius: BorderRadius.circular(Sizes.radius),
+                    ),
+                    child: Row(
+                      children: [
+                        GlyphIcon(g.glyph, color: g == _group ? p.ink : p.quiet),
+                        const SizedBox(width: 10),
+                        Text(g.label, style: TextStyle(color: g == _group ? p.ink : p.quiet)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -243,6 +284,18 @@ class _General extends StatelessWidget {
         ),
       ),
       _Row(
+        'After Closing a Tab',
+        SizedBox(
+          width: 220,
+          child: Segments(
+            values: const [false, true],
+            value: app.closesToGallery,
+            label: (gallery) => gallery ? 'Gallery' : 'Next Tab',
+            onPick: app.setClosesToGallery,
+          ),
+        ),
+      ),
+      _Row(
         'Drag Pages with Mouse',
         Switch(
           isOn: app.dragsPages,
@@ -363,6 +416,16 @@ class _Display extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        _Row(
+          'Show Status Bar',
+          Switch(
+            isOn: app.showsStatus,
+            label: 'Show Status Bar',
+            onTap: () => app.setShowsStatus(!app.showsStatus),
+          ),
+        ),
+        const _Caption('The line under the pages with their numbers.'),
+        const _Line(),
         if (reader != null) ...[_ThisBook(app, reader), const _Line()],
         ...isPages ? pages : text,
         const _Line(),

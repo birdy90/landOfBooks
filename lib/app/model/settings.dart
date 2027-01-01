@@ -32,6 +32,24 @@ mixin _Settings on _Model {
     _db.setSetting(key: isFlow ? 'textPaper' : 'pagePaper', value: to.name);
   }
 
+  /// The line under the pages of a book, with their numbers.
+  bool showsStatus = true;
+
+  void setShowsStatus(bool to) {
+    showsStatus = to;
+    notifyListeners();
+    _db.setSetting(key: 'showStatus', value: to ? '1' : '0');
+  }
+
+  /// Closing the tab on screen goes to the gallery, not to the tab next to it.
+  bool closesToGallery = false;
+
+  void setClosesToGallery(bool to) {
+    closesToGallery = to;
+    notifyListeners();
+    _db.setSetting(key: 'closeToGallery', value: to ? '1' : '0');
+  }
+
   /// A drag with the mouse moves a zoomed or scrolled page. Off until asked for.
   bool dragsPages = false;
 

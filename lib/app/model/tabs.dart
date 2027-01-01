@@ -1,7 +1,7 @@
 part of '../app_model.dart';
 
 /// The open tabs, the halves of a split window, and which books stay in memory.
-mixin _Tabs on _Model, _Progress {
+mixin _Tabs on _Model, _Settings, _Progress {
   void select(BookTab? tab) {
     // Going anywhere leaves the page of hidden books.
     if (isManaging) {
@@ -85,9 +85,14 @@ mixin _Tabs on _Model, _Progress {
     _promote(tab);
     if (active == tab) {
       active = null;
-      final to = next ?? sides.front(tabs, isRight: !tab.isRight);
+      // With two books on screen, the other one is still there to stay with.
+      final toGallery = closesToGallery && before.length < 2;
+      final to = toGallery ? null : next ?? sides.front(tabs, isRight: !tab.isRight);
       if (to != null) select(to);
-      if (to == null) _saveActive();
+      if (to == null) {
+        _saveActive();
+        unawaited(checkFiles());
+      }
     }
     if (tabs.isEmpty) sides.isRightLast = false;
     _leave([

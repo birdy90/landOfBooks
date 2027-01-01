@@ -88,6 +88,8 @@ mixin _Marks on _Model {
             end: m.end,
             x: m.x,
             y: m.y,
+            width: m.width,
+            height: m.height,
             quote: m.quote,
             body: body,
           )

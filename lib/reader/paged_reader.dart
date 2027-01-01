@@ -120,7 +120,11 @@ class PagedReader extends _PagedBase
     visible = const [];
     _clearDetails();
     if (_view.isEmpty) return;
-    if (isScroll) _unroll();
+    if (isScroll) {
+      // The strip has its own width. Pages side by side are fitted when they are put.
+      if (_isFilling) look = look.copyWith(zoom: _zoomToFill(const []));
+      _unroll();
+    }
     _show();
   }
 
@@ -135,12 +139,16 @@ class PagedReader extends _PagedBase
   void _fit(Size view, double ratio) {
     if (view == _view && ratio == this.ratio) return;
     final old = _view;
+    // Told by the window it filled until now.
+    final filled = _isFilling || (!old.isEmpty && _fills(old));
     if (isScroll) {
       final top = old.isEmpty ? (page, _hidden) : _stripAt(_edge);
       // The side of the strip stays too, also for a book that was just opened.
       final side = old.isEmpty ? look.pan.dx.clamp(0.0, 1.0) : _spotIn(old).dx;
       _view = view;
       this.ratio = ratio;
+      _isFilling = filled;
+      _refill();
       if (zoom > 1) _origin = Offset(view.width / 2 - side * _column * zoom, _origin.dy);
       _hold(top, _edge);
       visible = _onStrip;
@@ -148,6 +156,8 @@ class PagedReader extends _PagedBase
       // Keep the middle of the view on the same spot of the page.
       final middle = _spotIn(old);
       _view = view;
+      _isFilling = filled;
+      _refill();
       final now = _sheetSize(visible);
       _origin = _clamp(view.center(Offset.zero) - middle.scale(now.width, now.height));
     }

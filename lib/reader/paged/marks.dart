@@ -33,7 +33,10 @@ mixin _Marking on _PagedBase, _Geometry, _Turning, _Selecting, _Searching {
       if (page != note.chapter) continue;
       final w = _book.window(page);
       return box.topLeft +
-          Offset((note.x - w.left) / w.width * box.width, (note.y - w.top) / w.height * box.height);
+          Offset(
+            (note.x + note.width - w.left) / w.width * box.width,
+            (note.y - w.top) / w.height * box.height,
+          );
     }
     return null;
   }
@@ -65,18 +68,41 @@ mixin _Marking on _PagedBase, _Geometry, _Turning, _Selecting, _Searching {
   }
 
   @override
-  Mark? takeNote(Offset at) {
+  Rect? areaOf(Mark note) {
+    if (note.width <= 0 || note.height <= 0) return null;
     for (final (page, box) in boxes) {
-      if (!box.contains(at)) continue;
-      final share = (at - box.topLeft).scale(1 / box.width, 1 / box.height);
+      if (page != note.chapter) continue;
+      final w = _book.window(page);
+      return Rect.fromLTWH(
+        box.left + (note.x - w.left) / w.width * box.width,
+        box.top + (note.y - w.top) / w.height * box.height,
+        note.width / w.width * box.width,
+        note.height / w.height * box.height,
+      );
+    }
+    return null;
+  }
+
+  @override
+  Mark? takeNote(Offset at, {Offset? from}) {
+    final drawn = from != null && (at - from).distance >= 5 ? _onPage(from, at) : null;
+    _drawFrom = null;
+    _drawn = null;
+    for (final (page, box) in boxes) {
+      if (drawn == null ? !box.contains(at) : page != drawn.$1) continue;
+      final area = drawn?.$2 ?? at & Size.zero;
+      // As shares of the whole page, also when its margins are cut off.
+      final w = _book.window(page);
       return Mark(
         id: 0,
         kind: MarkKind.note,
         chapter: page,
         offset: 0,
         end: 0,
-        x: share.dx,
-        y: share.dy,
+        x: w.left + (area.left - box.left) / box.width * w.width,
+        y: w.top + (area.top - box.top) / box.height * w.height,
+        width: area.width / box.width * w.width,
+        height: area.height / box.height * w.height,
         quote: '',
         body: '',
       );

@@ -45,7 +45,7 @@ abstract class _FlowBase extends Reader {
   @override
   bool get isFlow => true;
 
-  bool get _isCoverAlone => look.coverAlone && chapter == 0;
+  bool get _isCoverAlone => isCoverAlone && chapter == 0;
 
   /// Columns on screen, even if the last ones are empty.
   int columns = 1;

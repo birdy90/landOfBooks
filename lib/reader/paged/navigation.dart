@@ -81,6 +81,12 @@ mixin _Turning on _PagedBase, _Geometry, _Strip, _Rendering {
   }
 
   @override
+  void turnVertically(int delta) {
+    _fromBelow = delta < 0 && !isScroll;
+    turn(delta);
+  }
+
+  @override
   void turn(int delta) {
     turned();
     if (isScroll) return slide(delta * math.max(_view.height - 60, 80));
@@ -90,7 +96,10 @@ mixin _Turning on _PagedBase, _Geometry, _Strip, _Rendering {
       -1 => now.first - 1,
       _ => page + delta,
     };
-    if (next < 0 || next >= sizes.length) return;
+    if (next < 0 || next >= sizes.length) {
+      _fromBelow = false;
+      return;
+    }
     moved((chapter: sheetOf(next).first, offset: 0));
     _show();
     notifyListeners();

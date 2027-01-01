@@ -106,8 +106,11 @@ mixin _Rendering on _PagedBase, _Geometry, _Strip {
     _clearDetails();
     hit = null;
     _from = _to = null;
-    // A new page starts at its top.
-    _origin = _clamp(isFirst ? Offset.zero : Offset(_origin.dx, _safe));
+    final before = zoom;
+    _refill();
+    // A new page starts at its top, or at its end when reached from below.
+    _origin = _clamp(isFirst ? Offset.zero : Offset(_origin.dx, _fromBelow ? -1e9 : _safe));
+    _fromBelow = false;
     // A book that was just opened comes back to where it was.
     if (_isNew && zoom > 1) {
       final size = _sheetSize(visible);
@@ -115,7 +118,10 @@ mixin _Rendering on _PagedBase, _Geometry, _Strip {
       final pan = look.pan.dy > 1 ? Offset(look.pan.dx.clamp(0.0, 1.0), 0) : look.pan;
       _origin = _clamp(_view.center(Offset.zero) - pan.scale(size.width, size.height));
     }
+    // A book left filling the window comes back so.
+    if (_isNew && _fills(_view)) _isFilling = true;
     _isNew = false;
+    if (zoom != before) onLook?.call(look);
     _keepSoon();
     words.clear();
     _links.clear();

@@ -27,8 +27,8 @@
 
 // Section: imports
 
-use crate::api::books::*;
-use crate::api::store::*;use flutter_rust_bridge::{Handler, IntoIntoDart};
+use crate::api::store::*;
+use crate::api::books::*;use flutter_rust_bridge::{Handler, IntoIntoDart};
 use flutter_rust_bridge::for_generated::{Lockable, transform_result_dco, Lifetimeable};
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, WriteBytesExt, ReadBytesExt};
 
@@ -1695,9 +1695,11 @@ let mut var_offset = <u32>::sse_decode(deserializer);
 let mut var_end = <u32>::sse_decode(deserializer);
 let mut var_x = <f64>::sse_decode(deserializer);
 let mut var_y = <f64>::sse_decode(deserializer);
+let mut var_width = <f64>::sse_decode(deserializer);
+let mut var_height = <f64>::sse_decode(deserializer);
 let mut var_quote = <String>::sse_decode(deserializer);
 let mut var_body = <String>::sse_decode(deserializer);
-return crate::store::Mark{id: var_id, kind: var_kind, chapter: var_chapter, offset: var_offset, end: var_end, x: var_x, y: var_y, quote: var_quote, body: var_body};}
+return crate::store::Mark{id: var_id, kind: var_kind, chapter: var_chapter, offset: var_offset, end: var_end, x: var_x, y: var_y, width: var_width, height: var_height, quote: var_quote, body: var_body};}
                 }
                 
                 impl SseDecode for crate::store::MarkKind {
@@ -2535,6 +2537,8 @@ self.offset.into_into_dart().into_dart(),
 self.end.into_into_dart().into_dart(),
 self.x.into_into_dart().into_dart(),
 self.y.into_into_dart().into_dart(),
+self.width.into_into_dart().into_dart(),
+self.height.into_into_dart().into_dart(),
 self.quote.into_into_dart().into_dart(),
 self.body.into_into_dart().into_dart()
                 ].into_dart()
@@ -3280,6 +3284,8 @@ crate::book::LineKind::Double => { 3 }
 <u32>::sse_encode(self.end, serializer);
 <f64>::sse_encode(self.x, serializer);
 <f64>::sse_encode(self.y, serializer);
+<f64>::sse_encode(self.width, serializer);
+<f64>::sse_encode(self.height, serializer);
 <String>::sse_encode(self.quote, serializer);
 <String>::sse_encode(self.body, serializer);}
                 }
@@ -3560,8 +3566,8 @@ crate::book::VAlign::Bottom => { 2 }
 
 // Section: imports
 
-use crate::api::books::*;
-use crate::api::store::*;use flutter_rust_bridge::{Handler, IntoIntoDart};
+use crate::api::store::*;
+use crate::api::books::*;use flutter_rust_bridge::{Handler, IntoIntoDart};
 use flutter_rust_bridge::for_generated::{Lockable, transform_result_dco, Lifetimeable};
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, WriteBytesExt, ReadBytesExt};use super::*;
 

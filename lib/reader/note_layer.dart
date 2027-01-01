@@ -32,8 +32,24 @@ class NoteLayer extends StatelessWidget {
             ? shown.where((s) => s.$1.id == app.openNote?.id).firstOrNull
             : null;
         double inside(double v, double room) => v.clamp(8, math.max(room - 8, 8));
+        final accent = Palette.of(context).accent;
+        Widget outline(Rect area) => Positioned.fromRect(
+          rect: area,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: .08),
+                border: Border.all(color: accent.withValues(alpha: .7), width: 1.5),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+          ),
+        );
         return Stack(
           children: [
+            for (final (m, _) in shown)
+              if (reader.areaOf(m) case final area?) outline(area),
+            if (reader.drawnArea case final area?) outline(area),
             for (final (m, at) in shown)
               Positioned(
                 left: at.dx - _bubble / 2,
@@ -127,6 +143,7 @@ class _Editor extends StatelessWidget {
               onTyping: app.setTyping,
               onChanged: (text) => app.setNoteText(note, text),
               onEscape: app.closeMark,
+              onDone: app.closeMark,
             ),
             const SizedBox(height: 6),
             Row(

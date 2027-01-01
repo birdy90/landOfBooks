@@ -12,6 +12,7 @@ import 'package:landofbooks/app/app_model.dart';
 import 'package:landofbooks/app/shell.dart';
 import 'package:landofbooks/gallery/gallery.dart';
 import 'package:landofbooks/reader/paged_reader.dart';
+import 'package:landofbooks/reader/reader.dart';
 import 'package:landofbooks/ui/controls.dart';
 import 'package:landofbooks/ui/tokens.dart';
 
@@ -605,5 +606,142 @@ void main() {
     await tester.click(find.text('Wallpaper').first);
     expect(find.text('Own Picture'), findsOneWidget);
     await end(tester);
+  });
+
+  group('reading and settings', () {
+    Future<PagedReader> openComic(WidgetTester tester) async {
+      await start(tester);
+      await tester.runAsync(() async {
+        await app.openFiles([Sandbox.picked(await box.comic('away/long.cbz', pages: 12))]);
+      });
+      await tester.settle();
+      return app.active!.reader! as PagedReader;
+    }
+
+    testWidgets('the first page is alone only with two pages side by side', (tester) async {
+      final reader = await openComic(tester);
+      reader.setPages(coverAlone: true, spread: Spread.two);
+      await tester.settle();
+      expect(reader.isCoverAlone, isTrue);
+      expect(reader.boxes, hasLength(1));
+      for (final spread in [Spread.one, Spread.auto]) {
+        reader.setPages(spread: spread);
+        await tester.settle();
+        expect(reader.isCoverAlone, isFalse, reason: '$spread');
+      }
+      // The choice itself is kept for the two pages.
+      expect(reader.look.coverAlone, isTrue);
+      await end(tester);
+    });
+
+    testWidgets('pages turn up and down by the arrows and the wheel', (tester) async {
+      final reader = await openComic(tester);
+      reader.setPages(spread: Spread.one);
+      await tester.settle();
+      final first = reader.globalPage;
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.settle();
+      expect(reader.globalPage, first + 1);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.settle();
+      expect(reader.globalPage, first);
+
+      final mouse = TestPointer(1, PointerDeviceKind.mouse)
+        ..hover(tester.getCenter(find.byKey(reader.pageKey)));
+      await tester.sendEventToBinding(mouse.scroll(const Offset(0, 60)));
+      await tester.settle();
+      expect(reader.globalPage, first + 1);
+      await end(tester);
+    });
+
+    testWidgets('a page fitted to the width stays so until zoomed', (tester) async {
+      final reader = await openComic(tester);
+      reader.setPages(spread: Spread.one);
+      await tester.settle();
+      reader.fitWidth();
+      await tester.settle();
+      double width() => reader.boxes.last.$2.right - reader.boxes.first.$2.left;
+      double view() => tester.getSize(find.byKey(reader.pageKey)).width;
+      expect(width(), closeTo(view(), 1));
+      expect(reader.panBy(const Offset(-50, 0)), isFalse);
+
+      tester.view.physicalSize = const Size(900, 900);
+      await tester.settle();
+      expect(width(), closeTo(view(), 1));
+
+      reader.zoomStep(0);
+      await tester.settle();
+      expect(width(), lessThan(view()));
+      await end(tester);
+    });
+
+    testWidgets('a note is a rectangle, and closed with a key', (tester) async {
+      final reader = await openComic(tester);
+      app.run('addNote');
+      await tester.settle();
+      final centre = tester.getCenter(find.byKey(reader.pageKey));
+      final gesture = await tester.startGesture(
+        centre - const Offset(60, 40),
+        kind: PointerDeviceKind.mouse,
+      );
+      await gesture.moveTo(centre);
+      await gesture.moveTo(centre + const Offset(60, 40));
+      await gesture.up();
+      await tester.settle();
+
+      final note = app.openNote!;
+      final area = reader.areaOf(note)!;
+      expect(area.width, closeTo(120, 1));
+      expect(area.height, closeTo(80, 1));
+      await tester.enterText(find.byType(EditableText).last, 'Here');
+      final modifier = Platform.isMacOS ? LogicalKeyboardKey.metaLeft : LogicalKeyboardKey.controlLeft;
+      await tester.sendKeyDownEvent(modifier);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyUpEvent(modifier);
+      await tester.settle();
+      expect(app.openNote, isNull);
+
+      // The database has the size too.
+      final again = (await tester.runAsync(() async {
+        final other = await box.app();
+        final tab = other.tabs.single;
+        other.select(tab);
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        final marks = [...?tab.reader?.marks];
+        other.close(tab);
+        return marks;
+      }))!;
+      expect(again.single.body, 'Here');
+      expect([again.single.width, again.single.height], [note.width, note.height]);
+      await end(tester);
+    });
+
+    testWidgets('the status bar can be hidden', (tester) async {
+      await openComic(tester);
+      final number = find.textContaining(' of 12');
+      expect(number, findsWidgets);
+      final before = number.evaluate().length;
+      app.setShowsStatus(false);
+      await tester.settle();
+      expect(number.evaluate().length, lessThan(before));
+      expect((await tester.runAsync(box.app))!.showsStatus, isFalse);
+      await end(tester);
+    });
+
+    testWidgets('closing a tab goes to the next one or to the gallery', (tester) async {
+      await start(tester, books: ['away/a.cbz', 'away/b.cbz', 'away/c.cbz']);
+      app.select(app.tabs[1]);
+      await tester.settle();
+      app.close(app.active!);
+      await tester.settle();
+      expect(app.active, isNotNull);
+
+      app.setClosesToGallery(true);
+      app.close(app.active!);
+      await tester.settle();
+      expect(app.active, isNull);
+      expect(app.tabs, hasLength(1));
+      await end(tester);
+    });
   });
 }

@@ -109,11 +109,23 @@ mixin _Selecting on _PagedBase, _Geometry, _Rendering {
     _from = _to = _spotAt(at, isOnText: true);
     _isSelecting = _from != null;
     _canMove = canMove;
+    _drawn = null;
+    _drawFrom = isNoting ? at : null;
+    // A note is drawn, not selected.
+    if (isNoting) {
+      _from = _to = null;
+      _isSelecting = false;
+    }
   }
 
   /// Selects when the drag began on text, and otherwise moves the page if it may.
   @override
   void dragTo(Offset at, Offset delta) {
+    if (_drawFrom case final corner?) {
+      _drawn = _onPage(corner, at)?.$2;
+      notifyListeners();
+      return;
+    }
     if (!_isSelecting) {
       if (_canMove) panBy(delta);
       return;
@@ -138,6 +150,17 @@ mixin _Selecting on _PagedBase, _Geometry, _Rendering {
     hit = null;
     notifyListeners();
   }
+
+  /// The rectangle between two points, kept on the page of the first one.
+  (int, Rect)? _onPage(Offset from, Offset to) {
+    for (final (page, box) in boxes) {
+      if (box.contains(from)) return (page, Rect.fromPoints(from, to).intersect(box));
+    }
+    return null;
+  }
+
+  @override
+  Rect? get drawnArea => _drawn;
 
   // Look Up
 

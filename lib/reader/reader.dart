@@ -271,6 +271,9 @@ abstract class Reader extends ChangeNotifier {
   int get currentHeading;
   void goToHeading(int index);
 
+  /// The first page alone only means something with two pages side by side.
+  bool get isCoverAlone => look.coverAlone && spread == Spread.two;
+
   /// Changes how many pages are next to each other, or makes one long page of them.
   /// Asking for pages ends the scrolling.
   void setPages({Spread? spread, bool? coverAlone, bool? scroll}) {
@@ -292,6 +295,9 @@ abstract class Reader extends ChangeNotifier {
   String get zoomLabel => '${(look.zoom * 100).round()}%';
   bool get isFlow;
   void turn(int delta);
+
+  /// A turn by a movement up or down, which reads on from where it leaves off.
+  void turnVertically(int delta) => turn(delta);
 
   /// A pinch, or the wheel with Command. [at] is in the view and stays in place.
   void zoomBy(double factor, Offset at);
@@ -484,8 +490,16 @@ abstract class Reader extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// A note for a click at [at] in the view, or for the selection. Not saved yet.
-  Mark? takeNote(Offset at);
+  /// A note for a click at [at] in the view, or for the selection. A drag [from]
+  /// another point makes it about the rectangle between them, where pages can have
+  /// that. Not saved yet.
+  Mark? takeNote(Offset at, {Offset? from});
+
+  /// The rectangle being drawn for a note, in the view.
+  Rect? get drawnArea => null;
+
+  /// Where the rectangle of a note is in the view, when its place is on screen.
+  Rect? areaOf(Mark note) => null;
 
   /// Lets go of what is only needed while the book is on screen.
   void relax() {}

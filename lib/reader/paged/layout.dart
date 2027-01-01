@@ -7,7 +7,7 @@ mixin _Geometry on _PagedBase {
     final count = columns;
     if (count < 2) return [page];
     // With the first page alone, groups begin at the second one.
-    final shift = look.coverAlone ? 1 : 0;
+    final shift = isCoverAlone ? 1 : 0;
     if (page < shift) return [page];
     final first = page - (page - shift) % count;
     return [for (var p = first; p < math.min(first + count, sizes.length); p++) p];
@@ -80,14 +80,37 @@ mixin _Geometry on _PagedBase {
         : _sheetSize(visible);
     // What is larger than the view can be moved a little past its edges, so that it
     // does not have to touch the window. The zoom stays as chosen.
+    // A page made as wide as the window sits in it exactly, with no room past it.
+    final isFitted = (size.width - _view.width).abs() <= 1;
+    final safe = isFitted ? 0.0 : _safe;
     double axis(double at, double view, double content) =>
-        content <= view ? (view - content) / 2 : at.clamp(view - content - _safe, _safe);
+        content <= view + 1 ? (view - content) / 2 : at.clamp(view - content - safe, safe);
     if (isScroll) {
-      final edge = size.width > _view.width ? _safe : _edge;
+      final edge = isFitted ? 0.0 : (size.width > _view.width ? _safe : _edge);
       final least = math.min(_view.height - edge - size.height, edge);
       return Offset(axis(o.dx, _view.width, size.width), o.dy.clamp(least, edge));
     }
     return Offset(axis(o.dx, _view.width, size.width), axis(o.dy, _view.height, size.height));
+  }
+
+  /// The zoom at which these pages are as wide as the window.
+  double _zoomToFill(List<int> pages) {
+    final gaps = isScroll ? 0.0 : _gap * (pages.length - 1);
+    final width = isScroll ? _column : _fitted(pages).width;
+    return ((_view.width - gaps) / width).clamp(1.0, PagedReader.maxZoom);
+  }
+
+  bool _fills(Size view) {
+    if (visible.isEmpty || zoom <= 1) return false;
+    final width = isScroll ? _column * zoom : _sheetSize(visible).width;
+    return (width - view.width).abs() <= 1.5;
+  }
+
+  /// Keeps pages that are to fill the window doing so, as they or the window change.
+  void _refill() {
+    if (!_isFilling || visible.isEmpty || _view.isEmpty) return;
+    final to = _zoomToFill(visible);
+    if (to != zoom) look = look.copyWith(zoom: to);
   }
 
   /// As the user chose it: 0 none, 1 smaller, 2 bigger. Until then pages side by side

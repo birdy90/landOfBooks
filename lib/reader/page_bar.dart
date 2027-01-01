@@ -111,6 +111,9 @@ class PageBarState extends State<PageBar> {
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: buttons),
     );
+    // Dimmed and dead with another layout, and in its place so that the bar stays put.
+    final hasCover = shown == Spread.two;
+    final isAlone = hasCover && look.coverAlone;
     return [
       track(p.hover, [
         button(Glyph.onePage, 'One Page', shown == Spread.one, () => reader.setPages(spread: Spread.one)),
@@ -125,14 +128,20 @@ class PageBarState extends State<PageBar> {
       ]),
       const SizedBox(width: 6),
       // Alone it has no track to stand out from, so it gets one when it is on.
-      track(look.coverAlone ? p.hover : const Color(0x00000000), [
-        button(
-          look.coverAlone ? Glyph.firstAlone : Glyph.firstWithOthers,
-          'First Page Alone',
-          look.coverAlone,
-          () => reader.setPages(coverAlone: !look.coverAlone),
+      IgnorePointer(
+        ignoring: !hasCover,
+        child: Opacity(
+          opacity: hasCover ? 1 : .3,
+          child: track(isAlone ? p.hover : const Color(0x00000000), [
+            button(
+              isAlone ? Glyph.firstAlone : Glyph.firstWithOthers,
+              'First Page Alone',
+              isAlone,
+              () => reader.setPages(coverAlone: !look.coverAlone),
+            ),
+          ]),
         ),
-      ]),
+      ),
     ];
   }
 

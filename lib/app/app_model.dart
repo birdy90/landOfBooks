@@ -90,6 +90,8 @@ class AppModel extends _Model
     app.startedFirst = settings['startedFirst'] != '0';
     app.showsFormat = settings['showsFormat'] != '0';
     app.dragsPages = settings['dragPages'] == '1';
+    app.showsStatus = settings['showStatus'] != '0';
+    app.closesToGallery = settings['closeToGallery'] == '1';
     app.startedFromAll = settings['startedFromAll'] == '1';
     final scale = double.tryParse(settings['galleryScale'] ?? '');
     if (_GalleryView.galleryScales.contains(scale)) app.galleryScale = scale!;

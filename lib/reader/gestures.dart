@@ -36,6 +36,11 @@ class _PageGesturesState extends State<PageGestures> with SingleTickerProviderSt
   Offset _velocity = Offset.zero;
   Duration _last = Duration.zero;
 
+  /// When the wheel last moved a page under the view, and last turned one.
+  DateTime _wheelMoved = DateTime(0), _wheelTurned = DateTime(0);
+  static const _wheelRest = Duration(milliseconds: 400);
+  static const _wheelStep = Duration(milliseconds: 200);
+
   Reader get reader => widget.reader;
 
   void _start(PointerPanZoomStartEvent e) {
@@ -58,10 +63,14 @@ class _PageGesturesState extends State<PageGestures> with SingleTickerProviderSt
     _speed.addPosition(e.timeStamp, e.localPan);
     if (reader.panBy(delta)) _hasPanned = true;
     _moved += delta;
-    final isSideways = _moved.dx.abs() > _swipe && _moved.dx.abs() > _moved.dy.abs() * 2;
-    if (isSideways && !reader.isScroll && !_hasPanned && !_hasPinched) {
+    if (reader.isScroll || _hasPanned || _hasPinched) return;
+    final across = _moved.dx.abs(), down = _moved.dy.abs();
+    if (across > _swipe && across > down * 2) {
       _hasTurned = true;
       reader.turn(_moved.dx < 0 ? 1 : -1);
+    } else if (down > _swipe && down > across * 2) {
+      _hasTurned = true;
+      reader.turnVertically(_moved.dy < 0 ? 1 : -1);
     }
   }
 
@@ -95,7 +104,25 @@ class _PageGesturesState extends State<PageGestures> with SingleTickerProviderSt
     if (HardwareKeyboard.instance.isShiftPressed) {
       delta = Offset(delta.dx != 0 ? delta.dx : delta.dy, 0);
     }
-    reader.panBy(-delta);
+    final now = DateTime.now();
+    if (reader.panBy(-delta)) {
+      _wheelMoved = now;
+      return;
+    }
+    if (reader.isScroll || delta == Offset.zero) return;
+    // A spin that moved a zoomed page stops at its edge.
+    if (now.difference(_wheelMoved) < _wheelRest) {
+      _wheelMoved = now;
+      return;
+    }
+    // One notch can come as several events.
+    if (now.difference(_wheelTurned) < _wheelStep) return;
+    _wheelTurned = now;
+    if (delta.dy.abs() >= delta.dx.abs()) {
+      reader.turnVertically(delta.dy > 0 ? 1 : -1);
+    } else {
+      reader.turn(delta.dx > 0 ? 1 : -1);
+    }
   }
 
   @override

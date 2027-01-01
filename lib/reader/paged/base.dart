@@ -33,6 +33,16 @@ abstract class _PagedBase extends Reader {
 
   bool _isRendering = false;
 
+  /// The user asked for pages as wide as the window, and has not zoomed since.
+  bool _isFilling = false;
+
+  /// The next sheet is reached from below, so it shows its end.
+  bool _fromBelow = false;
+
+  /// The corner a rectangle for a note is drawn from, and the rectangle so far.
+  Offset? _drawFrom;
+  Rect? _drawn;
+
   /// Pages that cannot be drawn.
   final _failed = <int>{};
 

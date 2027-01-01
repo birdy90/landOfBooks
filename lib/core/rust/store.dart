@@ -148,6 +148,10 @@ class Mark {
   final double x;
   final double y;
 
+  /// The size of the rectangle of a note, which begins at the spot. 0 for a point.
+  final double width;
+  final double height;
+
   /// Words of the book at the mark.
   final String quote;
 
@@ -162,6 +166,8 @@ class Mark {
     required this.end,
     required this.x,
     required this.y,
+    this.width = 0.0,
+    this.height = 0.0,
     required this.quote,
     required this.body,
   });
@@ -175,6 +181,8 @@ class Mark {
       end.hashCode ^
       x.hashCode ^
       y.hashCode ^
+      width.hashCode ^
+      height.hashCode ^
       quote.hashCode ^
       body.hashCode;
 
@@ -190,6 +198,8 @@ class Mark {
           end == other.end &&
           x == other.x &&
           y == other.y &&
+          width == other.width &&
+          height == other.height &&
           quote == other.quote &&
           body == other.body;
 }

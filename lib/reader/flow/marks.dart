@@ -106,7 +106,7 @@ mixin _Marking on _FlowBase, _Sheets, _Counting, _Loading, _Selecting {
   }
 
   @override
-  Mark? takeNote(Offset at) {
+  Mark? takeNote(Offset at, {Offset? from}) {
     final s = _quoted;
     if (s == null) return null;
     clearMark();

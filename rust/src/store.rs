@@ -1,6 +1,7 @@
 //! The library database: books, reading positions, open tabs and settings.
 
 use anyhow::{bail, Result};
+use flutter_rust_bridge::frb;
 use rusqlite::types::{Assign, FromSql, FromSqlResult, ToSql, ValueRef};
 use rusqlite::{params, Connection, OptionalExtension, Row};
 
@@ -81,6 +82,9 @@ const MIGRATIONS: &[&str] = &[
     // The table also holds the groups that are empty.
     "ALTER TABLE book ADD COLUMN folder TEXT NOT NULL DEFAULT '';
      CREATE TABLE folder (path TEXT PRIMARY KEY);",
+    // A note about a rectangle of a page, see Mark::width.
+    "ALTER TABLE mark ADD COLUMN width REAL NOT NULL DEFAULT 0;
+     ALTER TABLE mark ADD COLUMN height REAL NOT NULL DEFAULT 0;",
 ];
 
 /// Whether there is a picture for a book in the gallery.
@@ -172,6 +176,7 @@ pub struct Book {
 
 /// A bookmark or a note.
 #[derive(Debug, Clone)]
+#[frb]
 pub struct Mark {
     /// 0 for one that is not saved yet.
     pub id: i64,
@@ -185,6 +190,11 @@ pub struct Mark {
     /// The spot of a note on a page, in shares of the page.
     pub x: f64,
     pub y: f64,
+    /// The size of the rectangle of a note, which begins at the spot. 0 for a point.
+    #[frb(default = 0.0)]
+    pub width: f64,
+    #[frb(default = 0.0)]
+    pub height: f64,
     /// Words of the book at the mark.
     pub quote: String,
     /// What the reader wrote.
@@ -534,7 +544,7 @@ impl Store {
     /// Of one book, in reading order.
     pub fn marks(&self, book: i64) -> Result<Vec<Mark>> {
         let mut q = self.db.prepare(
-            "SELECT id, kind, chapter, offset, end_offset, x, y, quote, body FROM mark
+            "SELECT id, kind, chapter, offset, end_offset, x, y, width, height, quote, body FROM mark
              WHERE book_id = ?1 ORDER BY chapter, offset, y, x, id",
         )?;
         let marks = q.query_map([book], |r| {
@@ -546,8 +556,10 @@ impl Store {
                 end: r.get(4)?,
                 x: r.get(5)?,
                 y: r.get(6)?,
-                quote: r.get(7)?,
-                body: r.get(8)?,
+                width: r.get(7)?,
+                height: r.get(8)?,
+                quote: r.get(9)?,
+                body: r.get(10)?,
             })
         })?;
         Ok(marks.collect::<rusqlite::Result<_>>()?)
@@ -556,8 +568,11 @@ impl Store {
     pub fn add_mark(&self, book: i64, m: &Mark) -> Result<i64> {
         self.db.execute(
             "INSERT INTO mark (book_id, kind, chapter, offset, end_offset, x, y, quote, body,
-             created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
-            params![book, m.kind, m.chapter, m.offset, m.end, m.x, m.y, m.quote, m.body, now()],
+             created_at, width, height) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+            params![
+                book, m.kind, m.chapter, m.offset, m.end, m.x, m.y, m.quote, m.body, now(), m.width,
+                m.height
+            ],
         )?;
         Ok(self.db.last_insert_rowid())
     }

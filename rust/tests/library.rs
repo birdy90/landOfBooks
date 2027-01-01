@@ -84,6 +84,8 @@ fn places_marks_tabs_and_settings_stay() {
             end: 9,
             x: 0.0,
             y: 0.0,
+            width: 0.25,
+            height: 0.5,
             quote: "Text".into(),
             body: "first".into(),
         };
@@ -103,7 +105,8 @@ fn places_marks_tabs_and_settings_stay() {
     assert_eq!(book.title, "New title");
     assert_eq!(snapshot.tabs, vec![id]);
     assert!(snapshot.settings.iter().any(|s| s.key == "theme" && s.value == "dark"));
-    assert_eq!(db.marks(id).unwrap()[0].body, "second");
+    let mark = &db.marks(id).unwrap()[0];
+    assert_eq!((mark.body.as_str(), mark.width, mark.height), ("second", 0.25, 0.5));
     assert_eq!(db.page_count(id, "setup".into()).unwrap().as_deref(), Some("1,2"));
     db.remove_mark(db.marks(id).unwrap()[0].id).unwrap();
     assert!(db.marks(id).unwrap().is_empty());
@@ -194,7 +197,9 @@ fn a_library_from_before_groups_keeps_its_books() {
     // Back to the schema of the release before.
     let old = rusqlite::Connection::open(&path).unwrap();
     old.execute_batch(
-        "ALTER TABLE book DROP COLUMN folder; DROP TABLE folder; PRAGMA user_version = 9;",
+        "ALTER TABLE book DROP COLUMN folder; DROP TABLE folder;
+         ALTER TABLE mark DROP COLUMN width; ALTER TABLE mark DROP COLUMN height;
+         PRAGMA user_version = 9;",
     )
     .unwrap();
     drop(old);

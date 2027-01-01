@@ -116,9 +116,13 @@ class _Shell extends StatelessWidget {
       LogicalKeyboardKey.arrowUp => -1,
       _ => 0,
     };
-    // Pages never move by lines.
-    if (lines == 0 || !reader.isScroll) return KeyEventResult.ignored;
-    reader.slide(lines * 72);
+    if (lines == 0) return KeyEventResult.ignored;
+    // Pages move under the view while they are larger than it, and then turn.
+    if (reader.isScroll) {
+      reader.slide(lines * 72);
+    } else if (!reader.panBy(Offset(0, -lines * 72))) {
+      reader.turnVertically(lines);
+    }
     return KeyEventResult.handled;
   }
 
@@ -327,7 +331,8 @@ class _BookView extends StatelessWidget {
                         final from = app.pressedAt;
                         if (from == null || app.hasForceClicked) return;
                         if (reader.isNoting) {
-                          if (reader.takeNote(e.localPosition) case final note?) {
+                          if (reader.takeNote(e.localPosition, from: from)
+                              case final note?) {
                             app.addNote(note);
                           }
                           return;
@@ -376,15 +381,29 @@ class _BookView extends StatelessWidget {
                 ),
               ),
               NoteLayer(app, reader),
+              // The way back stays when the status line, which holds it, is hidden.
+              if (!app.showsStatus)
+                ListenableBuilder(
+                  listenable: reader,
+                  builder: (context, _) => switch (reader.backLabel) {
+                    final label? => Positioned(
+                      left: 12,
+                      bottom: 8,
+                      child: _BackButton(label, reader.goBack),
+                    ),
+                    null => const SizedBox.shrink(),
+                  },
+                ),
               SelectionOffer(app, reader),
               if (reader is FlowReader) NotePopover(reader),
             ],
           ),
         ),
-        _Legible(
-          isDecorated && app.wallpaper.isPicture,
-          child: _StatusLine(app, tab, reader),
-        ),
+        if (app.showsStatus)
+          _Legible(
+            isDecorated && app.wallpaper.isPicture,
+            child: _StatusLine(app, tab, reader),
+          ),
       ],
     );
     return PaletteScope(

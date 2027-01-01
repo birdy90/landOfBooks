@@ -152,6 +152,7 @@ class Field extends StatefulWidget {
     this.onChanged,
     this.onSubmitted,
     this.onEscape,
+    this.onDone,
     this.focus,
     this.lines = 1,
     this.autofocus = false,
@@ -166,6 +167,9 @@ class Field extends StatefulWidget {
 
   /// Instead of clearing and leaving.
   final VoidCallback? onEscape;
+
+  /// Command or Ctrl with Return, for a field of several lines.
+  final VoidCallback? onDone;
   final FocusNode? focus;
   final int lines;
   final bool autofocus;
@@ -200,9 +204,16 @@ class _FieldState extends State<Field> {
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent e) {
-    if (e is! KeyDownEvent || e.logicalKey != LogicalKeyboardKey.escape) {
-      return KeyEventResult.ignored;
+    if (e is! KeyDownEvent) return KeyEventResult.ignored;
+    final isReturn =
+        e.logicalKey == LogicalKeyboardKey.enter ||
+        e.logicalKey == LogicalKeyboardKey.numpadEnter;
+    final keys = HardwareKeyboard.instance;
+    if (isReturn && (keys.isMetaPressed || keys.isControlPressed) && widget.onDone != null) {
+      widget.onDone!();
+      return KeyEventResult.handled;
     }
+    if (e.logicalKey != LogicalKeyboardKey.escape) return KeyEventResult.ignored;
     if (widget.onEscape case final escape?) {
       escape();
     } else if (_text.text.isEmpty) {
@@ -262,7 +273,7 @@ class _FieldState extends State<Field> {
   }
 }
 
-enum Glyph { home, plus, minus, close, back, forward, contents, pages, settings, more, search, bookmark, bookmarked, note, bookmarkAdd, noteAdd, rotate, trash, fitWidth, pagesAuto, onePage, twoPages, scroll, firstAlone, firstWithOthers, folder }
+enum Glyph { home, plus, minus, close, back, forward, contents, pages, settings, more, search, bookmark, bookmarked, note, bookmarkAdd, noteAdd, rotate, trash, fitWidth, pagesAuto, onePage, twoPages, scroll, firstAlone, firstWithOthers, folder, picture }
 
 class GlyphIcon extends StatelessWidget {
   const GlyphIcon(this.glyph, {super.key, required this.color, this.size = 15});
@@ -364,6 +375,16 @@ class _GlyphPainter extends CustomPainter {
           ..lineTo(4.8, 13.6)
           ..lineTo(11.2, 13.6)
           ..lineTo(11.8, 4.4),
+      // A frame with a hill and the sun.
+      Glyph.picture =>
+        Path()
+          ..addRRect(RRect.fromLTRBR(1.8, 2.8, 14.2, 13.2, const Radius.circular(1.5)))
+          ..moveTo(2.5, 12)
+          ..lineTo(6.5, 8)
+          ..lineTo(9, 10.5)
+          ..lineTo(11, 8.5)
+          ..lineTo(14, 11.5)
+          ..addOval(Rect.fromCircle(center: const Offset(10.5, 5.8), radius: 1)),
       Glyph.folder =>
         Path()
           ..moveTo(1.8, 3.2)

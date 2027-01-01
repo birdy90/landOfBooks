@@ -44,7 +44,7 @@ class ReflowReader extends FlowReader {
   bool get canNote => false;
 
   @override
-  Mark? takeNote(Offset at) => null;
+  Mark? takeNote(Offset at, {Offset? from}) => null;
 
   Target _find(int page) => _book.target(chapter: 0, href: '$_anchor$page');
 
